@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сценарии проверки — Конструктор запросов</title>
+<style>
+:root{
+  --bg:#f3f5f8;--card:#fff;--text:#1d2330;--muted:#64748b;--line:#d7dbe3;--card-line:#b8c4d4;
+  --accent:#2563eb;--accent-soft:#eff6ff;--ok:#0f766e;--ok-soft:#ecfdf5;
+  --comp:#7c3aed;--comp-soft:#f5f3ff;--warn:#92400e;--warn-soft:#fffbeb;
+  --bad:#b3261e;--bad-soft:#fdecea;--code:#f1f5f9;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14171d;--card:#1c2028;--text:#e6e9ef;--muted:#94a3b8;--line:#323846;--card-line:#475569;
+  --accent:#6aa7ee;--accent-soft:#1e2f4a;--ok:#5eead4;--ok-soft:#122b27;
+  --comp:#a78bfa;--comp-soft:#2b1e4d;--warn:#fde68a;--warn-soft:#2d2208;
+  --bad:#f2a29c;--bad-soft:#3a2220;--code:#232833;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px}
+.head-inner{max-width:1040px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.head-title{flex:1 1 300px}
+.head-title h1{margin:0;font-size:17px}
+.head-title p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.progress-pill{font-size:12.5px;padding:4px 11px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-weight:600}
+button{font:inherit;font-size:12.5px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.nav-wrap{max-width:1040px;margin:12px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:6px}
+.nav-btn{border-radius:999px;background:var(--card);color:var(--muted)}
+.nav-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{max-width:1040px;margin:12px auto 40px;padding:0 16px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 18px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.card.done{border-left-color:var(--ok)}
+.card.limits{border-left-color:var(--comp)}
+.card.hidden{display:none}
+.card-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.card-top h2{margin:0;font-size:16px}
+.badge{font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.goal{margin:0 0 12px;color:var(--muted);font-size:13px}
+.steps{display:flex;flex-direction:column;gap:7px}
+.step{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);cursor:pointer;transition:border-color .12s}
+.step:hover{border-color:var(--card-line)}
+.step input{margin-top:3px;flex:none;cursor:pointer}
+.step.checked{opacity:.68}
+.step.checked .step-txt{text-decoration:line-through;text-decoration-color:var(--muted)}
+.step-txt{flex:1;min-width:0}
+.step-txt ul{margin:5px 0 2px;padding-left:18px}
+.step-txt li{margin:2px 0}
+.btn-chip{display:inline-block;padding:0 6px;border-radius:4px;font-weight:700;font-size:12px;border:1px solid var(--line);background:var(--card);vertical-align:baseline}
+.btn-chip.dim{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.btn-chip.agg{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.btn-chip.flt{color:var(--text)}
+.btn-chip.bad{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+code{font:12.5px/1.4 ui-monospace,Consolas,monospace;background:var(--code);padding:1px 6px;border-radius:4px}
+code.copyable{cursor:pointer;border:1px dashed var(--card-line)}
+code.copyable:hover{border-color:var(--accent);color:var(--accent)}
+.expect{margin-top:11px;padding:10px 12px;border-radius:7px;background:var(--ok-soft);border:1px solid var(--line);font-size:13px}
+.expect b.title{display:block;color:var(--ok);margin-bottom:5px;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.expect.warn{background:var(--warn-soft)}
+.expect.warn b.title{color:var(--warn)}
+table.mini{width:100%;border-collapse:collapse;margin-top:6px;background:var(--card);border-radius:6px;overflow:hidden;font-size:12.5px}
+table.mini th,table.mini td{border-bottom:1px solid var(--line);padding:5px 9px;text-align:left}
+table.mini th{background:var(--code);color:var(--muted);font-weight:600}
+table.mini td.num{text-align:right;font-variant-numeric:tabular-nums}
+.limits-list{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+.limits-list li b{color:var(--text)}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--text);color:var(--card);padding:7px 13px;border-radius:7px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .15s}
+.toast.on{opacity:1}
+details.appendix{margin-top:10px;padding:8px 11px;border:1px dashed var(--card-line);border-radius:7px;background:var(--bg);font-size:13px}
+details.appendix summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details.appendix .app-body{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+details.appendix p{margin:0}
+@media print{header,.nav-wrap,.toast{display:none}.card.hidden{display:block!important}.step input{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="head-title">
+      <h1>Визуальные сценарии проверки · Конструктор запросов</h1>
+      <p>Откройте рядом с конструктором (<code>http://127.0.0.1:8765</code>). Клик по формуле с пунктирной рамкой копирует её в буфер.</p>
+    </div>
+    <span id="totalProgress" class="progress-pill">Пройдено: 0 / 6</span>
+    <button id="resetBtn" title="Сбросить все отметки прохождения">Сбросить отметки</button>
+  </div>
+</header>
+
+<nav class="nav-wrap" id="nav"></nav>
+
+<main id="list">
+
+  <!-- СЦЕНАРИЙ 1 -->
+  <article class="card" data-id="s1" data-title="1. Оплата накладных">
+    <div class="card-top">
+      <h2>Сценарий 1. Контроль оплаты каждой накладной (Fan Trap + вычисляемый столбец)</h2>
+      <span class="badge" data-prog>0 / 5</span>
+    </div>
+    <p class="goal"><b>Что проверяет:</b> склейку двух независимых таблиц (<code>doc_lines</code> и <code>payments</code>) через объединение групп, сохранение накладных без оплат с нулём, вычисляемый столбец и карту связей.</p>
+    <div class="steps">
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите <span class="btn-chip">Очистить</span>. Убедитесь, что кнопка карты показывает <code>0/11</code>, а <span class="btn-chip">+ Фильтр</span> и <span class="btn-chip flt">⊳</span> заблокированы.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Слева раскройте <b>Накладные (docs)</b> и нажмите <span class="btn-chip dim">✓</span> у полей <b>номер документа</b> и <b>тип документа (IN/OUT)</b>. В <b>Партнёрах (partners)</b> нажмите <span class="btn-chip dim">✓</span> у <b>название</b>.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">В <b>Строках накладных (doc_lines)</b> нажмите <span class="btn-chip agg">Σ</span> у <b>количество</b>:
+        <ul>
+          <li>Нажмите <code>+ формула</code> и вставьте <code class="copyable" data-copy="qty * price">qty * price</code> (проверьте появление <code>✓ формула верна</code>).</li>
+          <li>В «Заголовок» впишите <b>Сумма документа</b> и перейдите к следующему шагу (или сверните карточку кнопкой <code>▴</code>).</li>
+        </ul>
+      </div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">В <b>Оплатах (payments)</b> нажмите <span class="btn-chip agg">Σ</span> у <b>сумма оплаты</b>, задайте «Заголовок» <b>Оплачено</b> и сверните карточку.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите появившуюся внизу кнопку <span class="btn-chip">＋ Вычисляемый столбец (А − Б)</span>: оставьте <code>Сумма документа − Оплачено</code>, задайте «Заголовок» <b>Долг</b> и в <code>+ сортировка</code> выберите <b>↓ убыв.</b></div></label>
+    </div>
+    <div class="expect">
+      <b class="title">Ожидаемый результат</b>
+      Ровно <b>13 строк</b> (все накладные базы, не потеряны и те 9, по которым не было платежей — у них <code>Оплачено = 0</code>). Нажмите <code>▸ Карта связей</code> (<code>4/11</code>): подсвечены <i>Строки накладных, Оплаты, Накладные, Партнёры</i>. Во вкладке <b>Пояснения</b> описан разнос Fan Trap.
+      <table class="mini">
+        <thead><tr><th>Документ</th><th>Тип</th><th>Партнёр</th><th class="num">Сумма</th><th class="num">Оплачено</th><th class="num">Долг</th></tr></thead>
+        <tbody>
+          <tr><td>IN-005</td><td>IN</td><td>Floris</td><td class="num">1 260</td><td class="num">0</td><td class="num">1 260</td></tr>
+          <tr><td>OUT-004</td><td>OUT</td><td>Сеть Linella</td><td class="num">1 260</td><td class="num">0</td><td class="num">1 260</td></tr>
+          <tr><td>…</td><td>…</td><td>…</td><td class="num">…</td><td class="num">…</td><td class="num">…</td></tr>
+          <tr><td>OUT-001</td><td>OUT</td><td>Сеть Linella</td><td class="num">2 840</td><td class="num">2 500</td><td class="num">340</td></tr>
+          <tr><td>IN-001 / IN-002 / IN-003</td><td>IN</td><td>JLC / Alba</td><td class="num">3 690 / 1 345 / 1 080</td><td class="num">3 690 / 1 345 / 1 080</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- СЦЕНАРИЙ 2 -->
+  <article class="card" data-id="s2" data-title="2. Скрытые слагаемые и iif">
+    <div class="card-top">
+      <h2>Сценарий 2. Деньги на распроданном в ноль товаре (скрытые слагаемые + автокомплит)</h2>
+      <span class="badge" data-prog>0 / 6</span>
+    </div>
+    <p class="goal"><b>Что проверяет:</b> защиту от несвязанных таблиц, скрытие промежуточных итогов, автокомплит по <code>docs.</code>, живую проверку синтаксиса <code>✓ / ✗</code> и нулевой остаток.</p>
+    <div class="steps">
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите <span class="btn-chip">Очистить</span>. Включите <span class="btn-chip dim">✓</span> у <b>Склады · название</b> и <b>Товары · название</b> — убедитесь, что появился <span class="btn-chip bad">Отказ</span> (связи нет, конструктор сам предлагает мосты <code>doc_lines, v_stock_balance</code>), а таблица справа не пишет «Запрос пока пуст».</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Добавьте мост: в <b>Строках накладных</b> нажмите <span class="btn-chip agg">Σ</span> у <b>количество</b> (отказ исчезнет). Настройте:
+        <ul>
+          <li>Заголовок: <b>Выручка</b>; <code>+ формула</code>: начните набирать <code>qty * pri</code> и нажмите <code>Tab</code> для автокомплита <code>price</code>.</li>
+          <li><code>+ условие</code>: <code>Прибавлять</code>, если <b>Накладные · тип документа</b> <code>равно</code> <b>OUT</b>.</li>
+          <li>Нажмите пилюлю <code>скрыть из вывода</code> внизу карточки (или снимите <code>[ ] показывать</code> в строке «Вывод» — тег сменится на <code>скрыт</code>).</li>
+        </ul>
+      </div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Добавьте ещё <span class="btn-chip agg">Σ</span> у <b>Строки накладных · количество</b>: Заголовок <b>Закупки</b>, формула <code class="copyable" data-copy="qty * price">qty * price</code>, условие <code>тип документа = IN</code>, и тоже снимите <code>[ ] показывать</code>.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите <span class="btn-chip">＋ Вычисляемый столбец (А − Б)</span>: <code>Выручка − Закупки</code>, заголовок <b>Денежный баланс</b>, <code>+ сортировка</code> → <b>↓ убыв.</b></div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Добавьте 3-й <span class="btn-chip agg">Σ</span> у <b>количество</b>, заголовок <b>Остаток, шт</b>. В <code>+ формула</code> введите <code>iif(docs.</code> — проверьте подсказку колонок <code>docs.*</code>. Сначала впишите с ошибкой <code class="copyable" data-copy="iif(docs.doc_type = 'IN', qty, -qty)">iif(docs.doc_type = 'IN', qty, -qty)</code> (должен появиться красный крест <code>✗</code>), затем поправьте на <code class="copyable" data-copy="iif(docs.doc_type == 'IN', qty, -qty)">iif(docs.doc_type == 'IN', qty, -qty)</code> (<code>✓ формула верна</code>).</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите <span class="btn-chip flt">⊳</span> у <b>Склады · название</b> и выберите значение <b>Буюканы</b>.</div></label>
+    </div>
+    <div class="expect">
+      <b class="title">Ожидаемый результат</b>
+      Ровно <b>2 строки</b>; промежуточных столбцов «Выручка» и «Закупки» в выводе нет:
+      <table class="mini">
+        <thead><tr><th>Склад</th><th>Товар</th><th class="num">Денежный баланс</th><th class="num">Остаток, шт</th></tr></thead>
+        <tbody>
+          <tr><td>Буюканы</td><td>Творог ванильный JLC 200 г</td><td class="num">105</td><td class="num">0</td></tr>
+          <tr><td>Буюканы</td><td>Молоко 2,5% JLC 1 л</td><td class="num">−147,5</td><td class="num">15</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="appendix">
+      <summary>Дополнительно: откуда +105 и −147,5 — и как увидеть цены прямо в этом отчёте</summary>
+      <div class="app-body">
+        <p><b>Почему цифры такие:</b> «Денежный баланс» — это денежный поток (выручка минус все закупки), а не чистая прибыль:</p>
+        <ul style="margin:0;padding-left:18px">
+          <li><b>Творог (Остаток = 0):</b> куплено <code>30 шт</code> по <code>14,00</code> (<code>420</code>) и всё продано по <code>17,50</code> (<code>525</code>). Разница <code>+105</code> — полная прибыль с партии: <code>(17,50 − 14,00) × 30</code>.</li>
+          <li><b>Молоко 2,5% (Остаток = 15):</b> куплено <code>50 шт</code> по <code>18,50</code> (<code>925</code>), продано <code>35 шт</code> (<code>20</code> по <code>22,00</code> и <code>15</code> по <code>22,50</code> = <code>777,5</code>). На проданном заработано <code>+130</code>, но <code>15 × 18,50 = 277,5</code> лежит в непроданном остатке на полке, поэтому <code>+130 − 277,5 = −147,5</code>.</li>
+        </ul>
+        <p><b>Как проверить цены в этой же таблице (необязательно):</b> добавьте дважды <span class="btn-chip agg">Σ</span> у <b>Строки накладных · цена</b> и смените итог на <b>Среднее</b> (для <code>AVG</code> конструктор не добавляет <code>ELSE 0</code>, поэтому чужой тип документа просто не портит среднее):</p>
+        <ul style="margin:0;padding-left:18px">
+          <li><b>Ср. цена закупки:</b> <code>+ условие</code> <code>тип документа = IN</code> → <code>14</code> и <code>18,5</code>.</li>
+          <li><b>Ср. цена продажи:</b> <code>+ условие</code> <code>тип документа = OUT</code> → <code>17,5</code> и <code>22,25</code> <i>(среднее по строкам; средневзвешенную <code>777,5 ÷ 35 ≈ 22,21</code> можно получить через <code>Выручка ÷ Продано, шт</code>)</i>.</li>
+        </ul>
+      </div>
+    </details>
+  </article>
+
+  <!-- СЦЕНАРИЙ 3 -->
+  <article class="card" data-id="s3" data-title="3. Деление на 0 и CSV">
+    <div class="card-top">
+      <h2>Сценарий 3. Деление на ноль без падения, лимит и экспорт в CSV</h2>
+      <span class="badge" data-prog>0 / 5</span>
+    </div>
+    <p class="goal"><b>Что проверяет:</b> защиту <code>NULLIF(..., 0)</code> в вычисляемых столбцах, <code>LIMIT</code>, кириллицу в CSV (UTF-8 BOM + <code>;</code>).</p>
+    <div class="steps">
+      <label class="step"><input type="checkbox"><div class="step-txt">В списке <b>Примеры…</b> в шапке выберите <b>Склад и остатки → Приход, расход и остаток</b> (карточки откроются в компактном режиме паспортов).</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите на фиолетовую карточку <b>Остаток</b>, поменяйте оператор <code>−</code> на <code>÷</code>, а заголовок — на <b>Приход / Расход</b>.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите <span class="btn-chip flt">⊳</span> у <b>Склады · название</b> и выберите <b>Бельцы</b>.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Впишите в <b>Строк не более</b> число <code>2</code> и проверьте во вкладке <b>SQL</b> наличие <code>LIMIT 2</code> (затем очистите лимит обратно).</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите <span class="btn-chip">↓ CSV</span> под таблицей и откройте скачанный <code>result.csv</code> в Excel или Блокноте.</div></label>
+    </div>
+    <div class="expect">
+      <b class="title">Ожидаемый результат</b>
+      По Молоку 2,5% в Бельцах расхода не было (<code>0</code>), но деление не падает и аккуратно возвращает <code>—</code> (<code>NULL</code>):
+      <table class="mini">
+        <thead><tr><th>Склад</th><th>Товар</th><th class="num">Приход</th><th class="num">Расход</th><th class="num">Приход / Расход</th></tr></thead>
+        <tbody>
+          <tr><td>Бельцы</td><td>Масло подсолнечное Floris 1 л</td><td class="num">35</td><td class="num">10</td><td class="num">3,5</td></tr>
+          <tr><td>Бельцы</td><td>Сметана 20% Alba 400 г</td><td class="num">45</td><td class="num">30</td><td class="num">1,5</td></tr>
+          <tr><td>Бельцы</td><td>Молоко 2,5% JLC 1 л</td><td class="num">25</td><td class="num">0</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- СЦЕНАРИЙ 4 -->
+  <article class="card" data-id="s4" data-title="4. Кириллица и Дерево">
+    <div class="card-top">
+      <h2>Сценарий 4. Кириллица без регистра, граница дат и перенос фильтров в Дереве</h2>
+      <span class="badge" data-prog>0 / 5</span>
+    </div>
+    <p class="goal"><b>Что проверяет:</b> поиск в палитре, кастомный <code>LOWER()</code> для кириллицы, несовпадение бренда и поставщика (<code>IN-007</code>), оптимизацию дерева реляционной алгебры.</p>
+    <div class="steps">
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите <span class="btn-chip">Очистить</span>. В поиске слева введите <code>дата</code> (список сузится) и сбросьте крестиком <code>×</code>.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Отметьте <span class="btn-chip dim">✓</span> у 6 колонок: <b>Накладные · номер документа</b>, <b>дата документа</b>, <b>Партнёры · название</b>, <b>Товары · название</b>, <b>бренд</b>, <b>Строки накладных · количество</b>.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите <span class="btn-chip">+ Фильтр</span> — убедитесь, что подставилась таблица из запроса, а не <code>v_doc_lines</code>! Настройте 4 фильтра:
+        <ul>
+          <li><b>Товары · бренд</b> <code>равно</code> <b>JLC</b></li>
+          <li><b>Товары · название</b> <code>содержит</code> <code class="copyable" data-copy="молоко">молоко</code> <i>(именно строчными буквами!)</i></li>
+          <li><b>Накладные · дата документа</b> <code>больше или равно</code> <code class="copyable" data-copy="2026-11-30">2026-11-30</code></li>
+          <li><b>Накладные · дата документа</b> <code>меньше</code> <code class="copyable" data-copy="2026-12-02">2026-12-02</code></li>
+        </ul>
+      </div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Проверьте вкладку <b>SQL</b>: все 4 значения должны передаваться через <code>?</code> и массив <code>Параметры</code> (а <code>молоко</code> обернулось в <code>%молоко%</code>).</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Откройте вкладку <b>Дерево</b> и сравните оба дерева сверху и снизу.</div></label>
+    </div>
+    <div class="expect">
+      <b class="title">Ожидаемый результат</b>
+      1 строка: <code>IN-007 | 2026-11-30 | OM | Молоко 3,2% JLC 1 л | JLC | 30</code> (строчные <code>молоко</code> нашли заглавное «Молоко», поставщик <code>OM</code> привёз бренд <code>JLC</code>, граница 2 декабря не попала). В <b>Дереве</b> после оптимизации каждый <code>Filter[...]</code> спустился под <code>Join</code> прямо к своему <code>Scan(...)</code>.
+    </div>
+  </article>
+
+  <!-- СЦЕНАРИЙ 5 -->
+  <article class="card" data-id="s5" data-title="5. Защитные отказы">
+    <div class="card-top">
+      <h2>Сценарий 5. Проверка защитных отказов и безопасности вкладки SQL</h2>
+      <span class="badge" data-prog>0 / 4</span>
+    </div>
+    <p class="goal"><b>Что проверяет:</b> отказ <code>FOREIGN_MEASURE</code>, работу <code>COUNT_DISTINCT</code>, запрет <code>HAVING</code> через две ветки и защиту базы от записи.</p>
+    <div class="steps">
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите <span class="btn-chip">Очистить</span>. Включите <span class="btn-chip dim">✓</span> у <b>Строки накладных · количество</b> и <span class="btn-chip agg">Σ</span> у <b>Накладные · номер записи (id)</b> → должен сработать <b>Отказ</b> (число из главной таблицы размножится на строки деталей).</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">В карточке <b>Накладные · номер записи (id)</b> поменяйте итог с <code>Сумма</code> на <b>Разных</b> (<code>COUNT_DISTINCT</code>) → отказ пропадёт, вернётся точное число уникальных накладных (<code>13</code>).</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Откройте из <b>Примеры…</b> <b>Долг поставщикам (приход − оплаты)</b>, нажмите <span class="btn-chip">+ Фильтр</span>, выберите <code>Показатели → Приход, деньги</code>, <code>больше</code>, <code>1500</code> → конструктор честно откажет (<code>HAVING</code> по одной из двух веток Fan Trap запрещён).</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Перейдите на вкладку <b>SQL</b>:
+        <ul>
+          <li>Добавьте сверху <code>-- проверка</code> перед <code>SELECT</code> и нажмите <code>Ctrl+Enter</code> → запрос выполнится.</li>
+          <li>Попробуйте выполнить <code class="copyable" data-copy="DELETE FROM docs;">DELETE FROM docs;</code> → немедленный отказ ещё до SQLite.</li>
+        </ul>
+      </div></label>
+    </div>
+    <div class="expect">
+      <b class="title">Ожидаемый результат</b>
+      Во всех конфликтных ситуациях конструктор не выдаёт завышенных цифр, а объясняет причину отказа по-русски.
+    </div>
+  </article>
+
+  <!-- СЦЕНАРИЙ 6 -->
+  <article class="card" data-id="s6" data-title="6. Эргономика и карта">
+    <div class="card-top">
+      <h2>Сценарий 6. Эргономика, карта-навигатор и сохранение состояния</h2>
+      <span class="badge" data-prog>0 / 3</span>
+    </div>
+    <p class="goal"><b>Что проверяет:</b> навигацию по карте связей, переключение палитры и сохранение состояния в <code>localStorage</code>.</p>
+    <div class="steps">
+      <label class="step"><input type="checkbox"><div class="step-txt">Нажмите <span class="btn-chip">▴ Карта связей</span> чтобы свернуть её (карта не занимает места), а затем скройте левую палитру кнопкой <span class="btn-chip">☰ Таблицы</span>.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Обновите страницу (<code>F5</code>): оба состояния должны восстановиться автоматически.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Откройте <span class="btn-chip">▸ Таблицы</span> и <span class="btn-chip">▸ Карта связей</span>, затем кликните на карте по белому узлу <b>Оплаты</b> — слева ветка «Оплаты» сама раскроется и подскроллится, а на карте узел станет зелёным с пунктиром.</div></label>
+    </div>
+    <div class="expect">
+      <b class="title">Ожидаемый результат</b>
+      При скрытии палитры и открытой карте её схема остаётся компактной (<code>max-width: 540px</code>), а тумблеры <b>Памятка</b>, <b>Таблицы</b> и <b>Карта связей</b> ведут себя единообразно.
+    </div>
+  </article>
+
+  <!-- ЧЕГО ПОКА НЕТ -->
+  <article class="card limits" data-id="lim" data-title="Ограничения">
+    <div class="card-top">
+      <h2>Что ещё бывает нужно на практике (реальные границы текущей версии)</h2>
+      <span class="badge">на заметку</span>
+    </div>
+    <p class="goal">То, что не является багом, но честно ограничивает возможности при развитии под реальную ERP:</p>
+    <ol class="limits-list">
+      <li><b>Проценты и сложные формулы между итогами:</b> вычисляемый столбец умеет только бинарное <code>А op Б</code>. Посчитать долю <code>Расход / Приход * 100</code> в один клик пока нельзя (нужно либо смотреть долю <code>0,67</code>, либо умножать числитель на 100 в его собственной формуле).</li>
+      <li><b>Условие «ИЛИ» в фильтрах:</b> все фильтры блока «Фильтры» соединяются строго через <code>AND</code>. Выбрать «склад Кишинёв-Центр ИЛИ Бельцы» в фильтрах нельзя (обходится только через <code>iif(... or ...)</code> в формуле показателя).</li>
+      <li><b>Проверка формулы vs проверка связей:</b> если в формулу поля на <code>doc_lines</code> вписать <code>payments.amount</code>, валидатор под строкой покажет <code>✓ формула верна</code> (синтаксис и колонка реальны), хотя сам запрос сразу получит <code>Отказ: Fan Trap</code>.</li>
+      <li><b>Справочники «без единого движения»:</b> связи строятся через <code>INNER JOIN</code> от таблицы фактов вверх к справочникам. Новый склад или поставщик без единой накладной в отчёт с нулём не попадёт.</li>
+      <li><b>Диалект Oracle в UI:</b> <code>relational_algebra.py</code> уже умеет генерировать <code>FETCH FIRST ... ROWS ONLY</code> для <code>dialect="oracle"</code>, но переключатель диалекта во вкладку SQL ещё не выведен.</li>
+    </ol>
+  </article>
+
+</main>
+
+<div id="toast" class="toast">Скопировано</div>
+
+<script>
+"use strict";
+const STORAGE_KEY = "vq-scenarios-progress-v1";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
+
+const cards = [...document.querySelectorAll("article.card")];
+const nav = document.getElementById("nav");
+let activeFilter = "all";
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch {}
+}
+
+function showToast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text;
+  t.classList.add("on");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove("on"), 1200);
+}
+
+function updateProgress() {
+  let doneScenarios = 0;
+  const scenarioCards = cards.filter(c => c.dataset.id !== "lim");
+  scenarioCards.forEach(card => {
+    const chks = [...card.querySelectorAll('.step input[type="checkbox"]')];
+    const checkedCount = chks.filter(x => x.checked).length;
+    const badge = card.querySelector("[data-prog]");
+    const allDone = checkedCount === chks.length && chks.length > 0;
+    if (allDone) doneScenarios++;
+    card.classList.toggle("done", allDone);
+    if (badge) {
+      badge.textContent = allDone ? "Пройден ✓" : `${checkedCount} / ${chks.length}`;
+      badge.classList.toggle("ok", allDone);
+    }
+  });
+  document.getElementById("totalProgress").textContent = `Пройдено: ${doneScenarios} / ${scenarioCards.length}`;
+}
+
+function applyFilter(id) {
+  activeFilter = id;
+  cards.forEach(c => c.classList.toggle("hidden", id !== "all" && c.dataset.id !== id));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("on", b.dataset.filter === id));
+}
+
+function buildNav() {
+  const items = [{id: "all", title: "Все разделы"}, ...cards.map(c => ({id: c.dataset.id, title: c.dataset.title}))];
+  items.forEach(it => {
+    const btn = document.createElement("button");
+    btn.className = "nav-btn" + (it.id === "all" ? " on" : "");
+    btn.dataset.filter = it.id;
+    btn.textContent = it.title;
+    btn.onclick = () => applyFilter(it.id);
+    nav.appendChild(btn);
+  });
+}
+
+cards.forEach(card => {
+  const cid = card.dataset.id;
+  card.querySelectorAll('.step input[type="checkbox"]').forEach((chk, idx) => {
+    const key = `${cid}:${idx}`;
+    chk.checked = !!saved[key];
+    chk.closest(".step").classList.toggle("checked", chk.checked);
+    chk.addEventListener("change", () => {
+      saved[key] = chk.checked;
+      chk.closest(".step").classList.toggle("checked", chk.checked);
+      saveState();
+      updateProgress();
+    });
+  });
+});
+
+document.querySelectorAll("code.copyable").forEach(el => {
+  el.title = "Нажмите, чтобы скопировать";
+  el.addEventListener("click", ev => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const txt = el.dataset.copy || el.textContent;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast(`Скопировано: ${txt}`));
+    }
+  });
+});
+
+document.getElementById("resetBtn").onclick = () => {
+  saved = {};
+  saveState();
+  document.querySelectorAll('.step input[type="checkbox"]').forEach(chk => {
+    chk.checked = false;
+    chk.closest(".step").classList.remove("checked");
+  });
+  updateProgress();
+  showToast("Отметки сброшены");
+};
+
+buildNav();
+updateProgress();
+</script>
+</body>
+</html>

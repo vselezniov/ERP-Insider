@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+  Скелет страницы. Пустые блоки с id заполняет JavaScript.
+  Три колонки внутри <main>: таблицы базы, сборка запроса, результат.
+  bundle_web.py вставляет стили и скрипты на место меток INLINE_CSS и INLINE_JS.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Конструктор запросов</title>
+    <style>
+      <!-- INLINE_CSS -->
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Конструктор запросов</h1>
+      <button id="helpBtn">? Памятка</button>
+      <select id="presets">
+        <option value="">Примеры…</option>
+      </select>
+      <button id="paletteBtn" title="Скрыть список таблиц и колонок">☰ Таблицы</button>
+      <button id="clear">Очистить</button>
+    </header>
+
+    <div id="helpBox">
+      <div class="help-head">
+        <b>Как собрать запрос</b>
+        <button id="helpClose" class="help-close" title="Закрыть памятку">✕</button>
+      </div>
+      <ol class="help-list">
+        <li>
+          <b>Колонки слева:</b> <b>✓</b> добавляет поле в строки (или в группировку, если есть итоги);
+          <b>Σ / #</b> добавляет столбец-итог; <b>⊳</b> добавляет фильтр.
+        </li>
+        <li>
+          <b>Столбцы в центре:</b> зелёный край — строки и группировка, синий — итоги, фиолетовый —
+          вычисляемые формулы. В готовых примерах карточки свёрнуты в краткое описание; клик по карточке
+          раскрывает настройки.
+        </li>
+        <li>
+          <b>Точность и свой SQL:</b> показатели из разных таблиц считаются раздельными подзапросами без
+          двойного счёта. Во вкладке <b>SQL</b> можно написать и выполнить собственный <code>SELECT</code>.
+        </li>
+      </ol>
+    </div>
+
+    <main>
+      <aside class="pin">
+        <h2>Таблицы и колонки</h2>
+        <input id="search" type="search" placeholder="Поиск таблицы или колонки" />
+        <p class="legend"><b>✓</b> в строки · <b>Σ / #</b> посчитать · <b>⊳</b> фильтр</p>
+        <div id="tables"></div>
+      </aside>
+
+      <section>
+        <p id="sentence" class="sentence"></p>
+        <div class="zone">
+          <div class="zone-head">
+            <h2>Столбцы запроса</h2>
+            <label class="hint distinct-opt">
+              <input type="checkbox" id="distinctChk" /> Уникальные строки
+            </label>
+          </div>
+          <div id="gridBox"></div>
+          <p id="dimsHint" class="hint"></p>
+          <button id="addCompBtn" style="display: none; margin-top: 4px">
+            ＋ Вычисляемый столбец (А − Б)
+          </button>
+        </div>
+
+        <div class="zone" style="margin-bottom: 0">
+          <div class="zone-head">
+            <h2>Фильтры и лимит</h2>
+          </div>
+          <div id="filters"></div>
+          <div class="row" style="margin-top: 6px">
+            <button id="addFilter">＋ Фильтр</button>
+            <span class="hint" style="margin: 0 0 0 auto">Строк не более:</span>
+            <input id="limit" type="number" min="1" placeholder="500" />
+          </div>
+        </div>
+      </section>
+
+      <section class="pin">
+        <div id="map"></div>
+        <nav id="tabs"></nav>
+        <div id="error" class="error"></div>
+        <div id="waitBox" class="wait"></div>
+        <div id="tab-result" class="tab on"></div>
+        <div id="tab-sql" class="tab"></div>
+        <div id="tab-tree" class="tab"></div>
+        <div id="tab-notes" class="tab"></div>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+      <!-- INLINE_JS -->
+    </script>
+  </body>
+</html>
