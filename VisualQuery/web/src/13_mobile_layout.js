@@ -1,18 +1,26 @@
 // Мобильная навигация (MobileLayout): нижние кнопки «Поля / Запрос / Результат».
-// Класс только переключает body[data-view]; всё остальное делает mobile.css.
-// Счётчики на кнопках берутся из уже нарисованной страницы (MutationObserver),
-// поэтому остальные модули о мобильной версии ничего не знают.
+// Класс только переключает body[data-view] и адаптирует подсказку пустого экрана;
+// всё остальное делает mobile.css, поэтому десктопная версия остаётся нетронутой.
+
+const MOBILE_QUERY = "(max-width: 720px), (pointer: coarse) and (max-height: 500px)";
+const MOBILE_EMPTY_HINT =
+  "Отметьте колонки во вкладке «Поля» («✓» в строки, «Σ / #» в итоги) или выберите пример:";
 
 class MobileLayout {
   constructor(app) {
     this.app = app;
     this.buttons = [...document.querySelectorAll("#mobileNav button")];
+    this.mobileMedia = window.matchMedia(MOBILE_QUERY);
   }
 
   init() {
     this.buttons.forEach((btn) => (btn.onclick = () => this.show(btn.dataset.view)));
+    this.mobileMedia.addEventListener("change", () => this._syncEmptyHint());
     this._watch("#gridBox", () => this._count("query", $("#gridBox").querySelectorAll(".qcol").length));
-    this._watch("#tab-result", () => this._count("result", $("#tab-result .result-stats b")?.textContent));
+    this._watch("#tab-result", () => {
+      this._count("result", $("#tab-result .result-stats b")?.textContent);
+      this._syncEmptyHint();
+    });
     // Тап по таблице на схеме раскрывает её в палитре: переходим туда.
     $("#map").addEventListener("click", (ev) => {
       if (!ev.target.closest(".node")) return;
@@ -36,6 +44,14 @@ class MobileLayout {
   _count(view, value) {
     const btn = this.buttons.find((b) => b.dataset.view === view);
     btn.textContent = value ? `${btn.dataset.title} · ${value}` : btn.dataset.title;
+  }
+
+  _syncEmptyHint() {
+    const hint = $("#tab-result .empty-cta .hint");
+    if (!hint) return;
+    if (!hint.dataset.desktopText) hint.dataset.desktopText = hint.textContent;
+    const nextText = this.mobileMedia.matches ? MOBILE_EMPTY_HINT : hint.dataset.desktopText;
+    if (hint.textContent !== nextText) hint.textContent = nextText;
   }
 }
 

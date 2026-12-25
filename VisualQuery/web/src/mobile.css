@@ -16,7 +16,9 @@
     height: 100vh;
     height: 100dvh; /* учитывает выезжающую адресную строку браузера */
     overflow: hidden;
+    font-size: 14px;
   }
+
   header {
     flex-wrap: nowrap;
     gap: 6px;
@@ -26,11 +28,23 @@
   #paletteBtn {
     display: none;
   }
+  header button,
+  header select {
+    min-height: 36px;
+  }
+  header button {
+    font-size: 14.5px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
   #presets {
     flex: 1;
     min-width: 0;
   }
+
   #helpBox {
+    flex: none;
+    margin: 6px 6px 0;
     max-height: 30dvh;
     overflow: auto;
   }
@@ -41,27 +55,43 @@
   textarea {
     font-size: 16px;
   }
-  /* Кнопки под палец */
+  #search {
+    min-height: 38px;
+    margin-bottom: 6px;
+    padding: 6px 10px;
+  }
+  #search::placeholder {
+    font-size: 13.5px;
+  }
+
+  /* Кнопки под палец и аккуратные мелкие контролы внутри карточек */
   button,
   select,
   input:not([type="checkbox"]) {
-    min-height: 38px;
+    min-height: 36px;
   }
-  #tables .col .acts {
-    grid-template-columns: repeat(3, 42px);
-    gap: 6px;
+  .gc-tools button,
+  .pill-add,
+  .pill-toggle,
+  .signbtn {
+    min-height: 32px;
+    min-width: 32px;
+    font-size: 13px;
   }
-  #tables .col .acts button {
-    height: 38px;
-  }
-  summary {
-    padding: 9px 0;
+  .empty-pill {
+    min-height: 32px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    line-height: 1.25;
+    max-width: 100%;
   }
 
+  /* Выравнивание stretch исправляет узкую панель #fieldsPane (в styles.css стоит start) */
   main,
   main.hide-palette {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     flex: 1;
     min-height: 0;
     gap: 6px;
@@ -71,12 +101,43 @@
   main > section,
   main > .pin {
     position: static;
+    width: 100%;
     max-height: none;
     min-width: 0;
     min-height: 0;
     overflow: auto;
-    padding: 8px 10px;
+    padding: 9px 10px;
   }
+
+  /* Панель «Поля»: убираем дублирующий заголовок, уплотняем список */
+  #fieldsPane > h2 {
+    display: none;
+  }
+  .legend {
+    margin: 0 0 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  summary {
+    padding: 7px 0;
+    font-size: 14px;
+  }
+  #tables .col {
+    padding: 5px 0 5px 6px;
+  }
+  #tables .col .lbl {
+    font-size: 13.5px;
+  }
+  #tables .col .acts {
+    grid-template-columns: repeat(3, 38px);
+    gap: 5px;
+  }
+  #tables .col .acts button {
+    height: 34px;
+    min-height: 34px;
+    font-size: 14px;
+  }
+
   /* Нижняя панель: показываем одну из двух */
   #fieldsPane,
   #queryPane {
@@ -96,10 +157,32 @@
   /* Выборка: полоса сверху или весь экран в режиме «Результат» */
   #resultPane {
     order: 1;
-    flex: 0 0 40%;
+    flex: 0 0 38%;
     display: flex;
     flex-direction: column;
   }
+  #error,
+  #waitBox {
+    flex: none;
+    font-size: 13px;
+  }
+  .empty-cta {
+    padding: 4px 2px;
+  }
+  .empty-cta p.title {
+    font-size: 14px;
+    margin: 0 0 4px;
+  }
+  .empty-cta p.hint {
+    font-size: 12.5px;
+    line-height: 1.35;
+    margin: 0;
+  }
+  .empty-cta .actions {
+    margin-top: 8px;
+    gap: 5px;
+  }
+
   body[data-view="result"] #resultPane {
     flex: 1;
   }
@@ -138,7 +221,9 @@
     border-top: 1px solid var(--line);
   }
   #mobileNav button {
-    min-height: 44px;
+    min-height: 42px;
+    font-size: 14px;
+    font-weight: 500;
   }
   #mobileNav button.on {
     background: var(--accent);
@@ -153,8 +238,14 @@
   main.hide-palette {
     flex-direction: row;
   }
+  #fieldsPane,
+  #queryPane {
+    flex: 1;
+    width: auto;
+  }
   #resultPane {
     order: 3;
-    flex-basis: 58%;
+    flex: 0 0 56%;
+    width: auto;
   }
 }
