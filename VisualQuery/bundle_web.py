@@ -22,6 +22,12 @@ def script_files() -> dict[str, Path]:
     return {path.name: path for path in sorted(SRC_DIR.glob("*.js"))}
 
 
+def _styles() -> str:
+    """Общие стили, затем мобильные: порядок важен, поздние правила сильнее."""
+    return "\n".join((SRC_DIR / name).read_text(encoding="utf-8")
+                     for name in ("styles.css", "mobile.css"))
+
+
 def debug_page() -> str:
     """Страница для отладчика: каждый файл JS подключён отдельным <script src>.
 
@@ -30,7 +36,7 @@ def debug_page() -> str:
     файлы под их настоящими именами, и VS Code сопоставляет их с вашими.
     """
     html = (SRC_DIR / "index.html").read_text(encoding="utf-8")
-    css = (SRC_DIR / "styles.css").read_text(encoding="utf-8")
+    css = _styles()
     tags = "\n".join(f'<script src="/src/{name}"></script>' for name in script_files())
     # Общий <script> из шаблона закрываем, вставляем свои и открываем пустой.
     return (html.replace("<!-- INLINE_CSS -->", css)
@@ -40,7 +46,7 @@ def debug_page() -> str:
 def bundle() -> Path:
     """Собрать index.html + styles.css + отсортированные 01..12_*.js в один файл."""
     html = (SRC_DIR / "index.html").read_text(encoding="utf-8")
-    css = (SRC_DIR / "styles.css").read_text(encoding="utf-8")
+    css = _styles()
 
     # Файлы пронумерованы (01_..12_), поэтому sorted() гарантирует строгий порядок
     # их выполнения в браузере. Метки «// --- имя ---» помогают при отладке в DevTools.

@@ -29,13 +29,15 @@ import traceback
 import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import bundle_web
 from builder_dispatcher import BuilderDispatcher
 
-PORT = 8765
+# Хостинг сообщает свой порт через переменную окружения PORT; дома это 8765.
+PORT = int(os.environ.get("PORT", 8765))
 # Браузер (особенно Chrome) заранее открывает 2-3 «запасных» пустых TCP-соединения,
 # чтобы следующий клик сработал быстрее. Таймаут через 10 с освобождает занятые ими потоки.
 CLIENT_TIMEOUT = 10
@@ -55,10 +57,12 @@ def main() -> int:
     # Поднимаем «кухню» (база в памяти + схема + связи) ДО открытия сетевого порта.
     dispatcher = BuilderDispatcher.open_default()
 
-    # Слушаем строго 127.0.0.1 (localhost), а не 0.0.0.0:
-    # сервер доступен только с твоего компьютера, из внешней сети в него не войти.
+    # По умолчанию слушаем только 127.0.0.1: сервер виден лишь с этого компьютера.
+    # Флаг --lan открывает его всей локальной сети (чтобы зайти с телефона).
+    # Пароля нет, поэтому включайте только в домашней сети.
+    host = "0.0.0.0" if "--lan" in sys.argv else "127.0.0.1"
     try:
-        server = BuilderServer(("127.0.0.1", PORT), dispatcher, page_path)
+        server = BuilderServer((host, PORT), dispatcher, page_path)
     except OSError as problem:
         dispatcher.close()
         print(f"Порт {PORT} занят ({problem}).")
@@ -236,6 +240,9 @@ class BuilderRequestHandler(BaseHTTPRequestHandler):
 # ================================================================ жизненный цикл запуска
 def _serve_until_ctrl_c(server: BuilderServer, started: float) -> None:
     url = f"http://127.0.0.1:{server.server_address[1]}"
+    if "--lan" in sys.argv:
+        print(f"С телефона (та же Wi-Fi сеть): http://<IP этого компьютера>:{PORT}  "
+              "(IP покажет ipconfig)")
     print(f"Конструктор запросов: {url}  (Ctrl+C - остановить)  "
           f"[старт за {time.perf_counter() - started:.2f} с]")
 

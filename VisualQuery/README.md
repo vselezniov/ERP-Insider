@@ -13,6 +13,7 @@ python builder_server.py
 Откроется `http://127.0.0.1:8765` в браузере (база создаётся в памяти из `data/schema_seed.sql` в режиме `PRAGMA query_only = ON`).
 
 Дополнительные флаги запуска:
+* `--lan` — открыть сервер локальной сети, чтобы зайти с телефона (пароля нет, только дома);
 * `--debug` — отдавать JS-модули `web/src/*.js` по отдельности (удобно для точек останова в браузере и VS Code);
 * `--no-browser` — не открывать вкладку браузера автоматически (удобно при запуске под отладчиком).
 
@@ -75,7 +76,9 @@ database.py (LockedDatabase — потокобезопасный SQLite :memory:
 
 ### Интерфейс (`web/src/`)
 Модули склеиваются по порядку номеров при сборке `web/builder.html`:
-`01_query_state.js` → `02_table_palette.js` → `03_select_columns.js` → `04_expression_editor.js` → `05_conditional_sum.js` → `06_column_cards.js` → `07_filters.js` → `08_query_sentence.js` → `09_schema_map.js` → `10_run_and_results.js` → `11_example_queries.js` → `12_palette_toggle.js`.
+`01_query_state.js` → `02_table_palette.js` → `03_select_columns.js` → `04_expression_editor.js` → `05_conditional_sum.js` → `06_column_cards.js` → `07_filters.js` → `08_query_sentence.js` → `09_schema_map.js` → `10_run_and_results.js` → `11_example_queries.js` → `12_palette_toggle.js` → `13_mobile_layout.js`.
+
+**Телефон** (экран уже 720px): `mobile.css` расставляет те же три колонки иначе — выборка всегда сверху, под ней «Поля» или «Запрос»; `13_mobile_layout.js` переключает эти режимы.
 
 ### Данные и документация
 - `data/schema_seed.sql`, `data/reference_queries.sql`, `data/questions.txt`, `data/expected.json` — учебная схема, эталонные SQL и контрольный набор.
