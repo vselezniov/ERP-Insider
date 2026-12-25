@@ -7,7 +7,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Конструктор запросов</title>
     <style>
       <!-- INLINE_CSS -->
@@ -47,14 +47,14 @@
     </div>
 
     <main>
-      <aside class="pin">
+      <aside class="pin" id="fieldsPane">
         <h2>Таблицы и колонки</h2>
         <input id="search" type="search" placeholder="Поиск таблицы или колонки" />
         <p class="legend"><b>✓</b> в строки · <b>Σ / #</b> посчитать · <b>⊳</b> фильтр</p>
         <div id="tables"></div>
       </aside>
 
-      <section>
+      <section id="queryPane">
         <p id="sentence" class="sentence"></p>
         <div class="zone">
           <div class="zone-head">
@@ -83,7 +83,7 @@
         </div>
       </section>
 
-      <section class="pin">
+      <section class="pin" id="resultPane">
         <div id="map"></div>
         <nav id="tabs"></nav>
         <div id="error" class="error"></div>
@@ -94,6 +94,13 @@
         <div id="tab-notes" class="tab"></div>
       </section>
     </main>
+
+    <!-- Только на телефоне (см. mobile.css и 13_mobile_layout.js) -->
+    <nav id="mobileNav">
+      <button data-view="fields" data-title="Поля">Поля</button>
+      <button data-view="query" data-title="Запрос">Запрос</button>
+      <button data-view="result" data-title="Результат">Результат</button>
+    </nav>
 
     <script>
       "use strict";

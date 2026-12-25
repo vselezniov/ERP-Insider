@@ -1,0 +1,160 @@
+/*
+  Мобильный фронтенд. Разметка и логика те же, что на десктопе: здесь только
+  другая расстановка трёх колонок. Идея: выборка всегда на виду сверху,
+  а под ней панель «Поля» или «Запрос» (тап по полю сразу виден в таблице).
+  Режим хранится в <body data-view="fields|query|result">, его меняет
+  13_mobile_layout.js. Порядок стилей: общее, портрет, альбом.
+*/
+#mobileNav {
+  display: none;
+}
+
+@media (max-width: 720px), (pointer: coarse) and (max-height: 500px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh; /* учитывает выезжающую адресную строку браузера */
+    overflow: hidden;
+  }
+  header {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+  }
+  header h1,
+  #paletteBtn {
+    display: none;
+  }
+  #presets {
+    flex: 1;
+    min-width: 0;
+  }
+  #helpBox {
+    max-height: 30dvh;
+    overflow: auto;
+  }
+
+  /* Поля ввода от 16px, иначе iOS увеличивает страницу при фокусе */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  /* Кнопки под палец */
+  button,
+  select,
+  input:not([type="checkbox"]) {
+    min-height: 38px;
+  }
+  #tables .col .acts {
+    grid-template-columns: repeat(3, 42px);
+    gap: 6px;
+  }
+  #tables .col .acts button {
+    height: 38px;
+  }
+  summary {
+    padding: 9px 0;
+  }
+
+  main,
+  main.hide-palette {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 6px;
+    padding: 6px;
+  }
+  main > aside,
+  main > section,
+  main > .pin {
+    position: static;
+    max-height: none;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px 10px;
+  }
+  /* Нижняя панель: показываем одну из двух */
+  #fieldsPane,
+  #queryPane {
+    flex: 1;
+    order: 2;
+  }
+  body[data-view="fields"] #queryPane,
+  body[data-view="query"] #fieldsPane,
+  body[data-view="result"] #fieldsPane,
+  body[data-view="result"] #queryPane {
+    display: none;
+  }
+  body[data-view="fields"] main > aside {
+    display: block; /* перебивает «скрытую палитру», запомненную на десктопе */
+  }
+
+  /* Выборка: полоса сверху или весь экран в режиме «Результат» */
+  #resultPane {
+    order: 1;
+    flex: 0 0 40%;
+    display: flex;
+    flex-direction: column;
+  }
+  body[data-view="result"] #resultPane {
+    flex: 1;
+  }
+  body:not([data-view="result"]) #map,
+  body:not([data-view="result"]) #tabs {
+    display: none !important; /* #map включается инлайновым стилем */
+  }
+  #map {
+    flex: none;
+    overflow-x: auto;
+  }
+  #map svg {
+    min-width: 520px; /* подписи читаются, схема листается вбок */
+  }
+  .tab.on {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  #tab-result.on {
+    display: flex;
+    flex-direction: column;
+  }
+  #tab-result .scroll {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+
+  #mobileNav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--card);
+    border-top: 1px solid var(--line);
+  }
+  #mobileNav button {
+    min-height: 44px;
+  }
+  #mobileNav button.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+}
+
+/* Телефон боком: выборка справа, панель слева */
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  main,
+  main.hide-palette {
+    flex-direction: row;
+  }
+  #resultPane {
+    order: 3;
+    flex-basis: 58%;
+  }
+}
