@@ -230,9 +230,18 @@
     content: "Карта";
     font-size: 12.5px;
   }
-  /* Число строк уже на кнопке «Результат»; CSV есть на десктопе */
+  /* «Строк / Время / CSV» одной тонкой строкой; она же отделяет выборку от панели */
   .result-stats {
-    display: none;
+    flex: none;
+    align-items: center;
+    margin: 0;
+    padding: 3px 2px 0;
+    font-size: 12px;
+  }
+  .result-stats button {
+    min-height: 26px;
+    padding: 0 8px;
+    font-size: 12px;
   }
   /* Свой список примеров вместо системного */
   #presets {
@@ -345,9 +354,8 @@
   /* Экран на вес золота */
   main,
   main.hide-palette {
-    gap: 10px; /* выборка и панель под ней не должны слипаться */
+    gap: 6px;
     padding: 4px;
-    background: var(--line); /* зазор читается как разделительная полоса */
   }
   main > aside,
   main > section,
@@ -480,5 +488,9 @@
   }
   .tab.on {
     grid-row: 4;
+  }
+  /* Панели стоят рядом, разделитель не нужен, а высота дорога */
+  .result-stats {
+    display: none;
   }
 }
