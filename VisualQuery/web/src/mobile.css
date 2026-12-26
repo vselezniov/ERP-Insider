@@ -637,11 +637,18 @@
     flex: 1 1 auto;
     min-width: 0;
     flex-wrap: nowrap;
-    gap: 8px;
-    margin: 0 0 0 10px;
+    gap: 6px;
+    margin: 0 0 0 6px;
     padding: 0;
     border: 0;
     font-size: 12px;
+  }
+  #tabs .result-stats::before {
+    content: "";
+    flex: 1;
+  }
+  #tabs .result-stats > span {
+    white-space: nowrap;
   }
   #tabs .result-stats button,
   #tabs .map-toggle {
@@ -649,7 +656,13 @@
     min-height: 30px;
     padding: 0 9px;
     border-radius: 6px;
+  }
+  #tabs .result-stats button,
+  #tabs .map-toggle::after {
     font-size: 12.5px;
+  }
+  #tabs .map-toggle {
+    font-size: 0; /* не даём 12.5px перебить скрытие «Карта связей» */
   }
   #tabs .result-stats button {
     border: 1px solid var(--line);
