@@ -21,7 +21,13 @@ class PresetSheet {
       h("h3", {}, group.label),
       ...[...group.children].map((opt) => h("button", { onclick: () => this.pick(opt.value) }, opt.textContent)),
     ]);
-    this.dialog.replaceChildren(h("div", {}, items));
+    const head = h(
+      "div",
+      { class: "sheet-head" },
+      h("b", {}, "Примеры"),
+      h("button", { "aria-label": "Закрыть", onclick: () => this.dialog.close() }, "✕"),
+    );
+    this.dialog.replaceChildren(head, h("div", {}, items));
     this.dialog.showModal();
   }
 
