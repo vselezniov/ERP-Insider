@@ -171,7 +171,9 @@ class ResultView {
             "Копировать с ?",
           )
         : "",
-      result ? h("span", { class: "hint", style: "margin:0" }, "Параметры: " + JSON.stringify(result.params)) : "",
+      result && result.params?.length
+        ? h("span", { class: "hint", style: "margin:0" }, "Параметры для «?»: " + JSON.stringify(result.params))
+        : "",
     );
 
     sqlTab.append(

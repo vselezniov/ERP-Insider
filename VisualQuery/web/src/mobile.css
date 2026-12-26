@@ -346,8 +346,48 @@
     margin-top: 8px;
     gap: 6px;
   }
+
+  /* Вкладка SQL: редактор заполняет свободную высоту, а при выводе таблицы сжимается */
+  #tab-sql.on {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #tab-sql > p.hint {
+    flex: none;
+    margin: 0;
+    font-size: 12px;
+  }
   textarea#sqlEdit {
+    flex: 1 1 140px;
     min-height: 115px;
+    line-height: 1.35;
+    resize: none;
+  }
+  #tab-sql .row {
+    flex: none;
+  }
+  #tab-sql .row > .hint {
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  #rawResult:empty {
+    display: none;
+  }
+  #tab-sql:has(#rawResult:not(:empty)) textarea#sqlEdit {
+    flex: 0 0 130px;
+  }
+  #rawResult {
+    flex: 1 1 auto;
+    min-height: 120px;
+    margin-top: 0 !important;
+    display: flex;
+    flex-direction: column;
+  }
+  #rawResult .scroll {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
   }
 
   /* Панель «Примеры» снизу */
@@ -549,6 +589,12 @@
     width: auto;
     display: flex;
     padding: 4px 6px;
+  }
+  textarea#sqlEdit {
+    min-height: 76px;
+  }
+  #tab-sql:has(#rawResult:not(:empty)) textarea#sqlEdit {
+    flex: 0 0 82px;
   }
 
   /* В предпросмотре сбоку строка CSV скрыта ради высоты; в полной вкладке «Результат» доступна */
