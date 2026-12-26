@@ -215,6 +215,9 @@
     margin-left: auto;
     font-size: 0; /* длинную подпись заменяет короткая */
   }
+  #tabs .map-count {
+    display: none; /* иначе кнопка «Карта» не влезает в ряд */
+  }
   #tabs .map-toggle::after {
     content: "Карта";
     font-size: 12.5px;
@@ -310,30 +313,55 @@
   main {
     grid-row: 2;
   }
+  /* Слева вкладки (слитный переключатель), справа действия (плоские кнопки) */
   header,
   #mobileNav {
     grid-row: 3;
     align-items: center;
-    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    margin: 0;
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
     background: var(--card);
+    border: 0;
     border-top: 1px solid var(--line);
-    border-bottom: 0;
-  }
-  header {
-    grid-column: 1;
-    gap: 4px;
   }
   #mobileNav {
+    grid-column: 1;
+    gap: 0;
+  }
+  header {
     grid-column: 2;
-    gap: 4px;
+    gap: 2px;
+    border-left: 1px solid var(--line);
   }
   header button,
+  header #presetBtn,
   #mobileNav button {
+    height: 36px;
     min-height: 36px;
+    margin: 0;
     padding: 0 6px;
     font-size: 13px;
     white-space: nowrap;
   }
+  #mobileNav button {
+    border-radius: 0;
+  }
+  #mobileNav button + button {
+    border-left: 0;
+  }
+  #mobileNav button:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+  #mobileNav button:last-child {
+    border-radius: 0 8px 8px 0;
+  }
+  header button,
+  header #presetBtn {
+    border-color: transparent;
+    background: transparent;
+    color: var(--accent);
+  }
+
   main,
   main.hide-palette {
     flex-direction: row;
@@ -348,7 +376,7 @@
     flex: 0 0 56%;
     width: auto;
   }
-}
+
   /* «Результат»: карта слева, вкладки и выборка справа, а не друг под другом */
   body[data-view="result"] #resultPane {
     display: grid;
