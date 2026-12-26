@@ -1,8 +1,11 @@
 // Мобильная навигация (MobileLayout): нижние кнопки «Поля / Запрос / Результат».
-// Класс переключает body[data-view], адаптирует подсказку пустого экрана и текст
-// памятки, закрывает памятку тапом мимо и прячет предпросмотр на время набора текста.
+// Класс переключает body[data-view], адаптирует подсказки под телефон,
+// прячет предпросмотр на время набора текста и в альбоме объединяет панель
+// вкладки «Результат» в одну верхнюю строку.
 
 const MOBILE_QUERY = "(max-width: 720px), (pointer: coarse) and (max-height: 500px)";
+const LANDSCAPE_QUERY =
+  "(pointer: coarse) and (min-width: 520px) and (max-height: 500px) and (orientation: landscape)";
 const MOBILE_EMPTY_HINT =
   "Отметьте колонки во вкладке «Поля» («✓» в строки, «Σ / #» в итоги) или выберите пример:";
 const MOBILE_HELP_ITEMS = [
@@ -18,6 +21,7 @@ class MobileLayout {
     this.app = app;
     this.buttons = [...document.querySelectorAll("#mobileNav button")];
     this.mobileMedia = window.matchMedia(MOBILE_QUERY);
+    this.landscapeMedia = window.matchMedia(LANDSCAPE_QUERY);
   }
 
   init() {
@@ -25,10 +29,16 @@ class MobileLayout {
     this.mobileMedia.addEventListener("change", () => {
       this._syncEmptyHint();
       this._syncHelpText();
+      this._syncLandscapeResultBar();
     });
+    this.landscapeMedia.addEventListener("change", () => this._syncLandscapeResultBar());
+    $("#tabs")?.addEventListener("click", () => this._syncLandscapeResultBar());
+
     this._watch("#gridBox", () => this._count("query", $("#gridBox").querySelectorAll(".qcol").length));
     this._watch("#tab-result", () => {
-      this._count("result", $("#tab-result .result-stats b")?.textContent);
+      this._syncLandscapeResultBar();
+      const countEl = $("#tab-result .result-stats b") || $("#tabs > .result-stats b");
+      this._count("result", countEl?.textContent);
       this._syncEmptyHint();
     });
     // Тап по таблице на схеме раскрывает её в палитре: переходим туда.
@@ -75,6 +85,38 @@ class MobileLayout {
     if (view !== "result") $('#tabs [data-tab="result"]')?.click();
     document.body.dataset.view = view;
     this.buttons.forEach((btn) => btn.classList.toggle("on", btn.dataset.view === view));
+    this._syncLandscapeResultBar();
+  }
+
+  // В альбоме на вкладке «Результат» переносим статистику и «↗ Ссылка / ↓ CSV» в верхнюю строку #tabs.
+  _syncLandscapeResultBar() {
+    const tabs = $("#tabs");
+    const resultTab = $("#tab-result");
+    if (!tabs || !resultTab) return;
+
+    const wantInTabs =
+      this.landscapeMedia.matches &&
+      document.body.dataset.view === "result" &&
+      resultTab.classList.contains("on");
+
+    const statsInTabs = tabs.querySelector(":scope > .result-stats");
+    const statsInTab = resultTab.querySelector(":scope > .result-stats");
+
+    if (wantInTabs) {
+      if (!resultTab.querySelector(".scroll")) {
+        statsInTabs?.remove();
+        return;
+      }
+      if (statsInTab) {
+        statsInTabs?.remove();
+        const mapBtn = $("#mapToggleBtn");
+        if (mapBtn) mapBtn.before(statsInTab);
+        else tabs.append(statsInTab);
+      }
+    } else if (statsInTabs) {
+      if (resultTab.querySelector(".scroll") && !statsInTab) resultTab.append(statsInTabs);
+      else statsInTabs.remove();
+    }
   }
 
   _watch(selector, update) {

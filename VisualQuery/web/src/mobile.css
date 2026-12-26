@@ -489,13 +489,14 @@
 /* Тёмная тема: читаемый контраст активной вкладки поверх светло-голубого --accent */
 @media (prefers-color-scheme: dark) and (max-width: 720px),
   (prefers-color-scheme: dark) and (pointer: coarse) and (max-height: 500px) {
-  #mobileNav button.on {
+  #mobileNav button.on,
+  #tabs button.on {
     color: #0f172a;
     font-weight: 600;
   }
 }
 
-/* Телефон боком: ровно 50/50 рабочая панель и выборка; единый стиль кнопок внизу */
+/* Телефон боком: 50/50 рабочая панель и выборка; единая верхняя строка и в «Результате» */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 500px) and (orientation: landscape) {
   body {
     display: grid;
@@ -597,36 +598,81 @@
     flex: 0 0 82px;
   }
 
-  /* В предпросмотре сбоку строка CSV скрыта ради высоты; в полной вкладке «Результат» доступна */
+  /* В предпросмотре сбоку строка CSV скрыта ради высоты; в полной вкладке «Результат» переносится в верхний ряд */
   body:not([data-view="result"]) .result-stats {
     display: none;
   }
 
-  /* «Результат»: карта слева, вкладки и выборка справа, а не друг под другом */
+  /* «Результат»: общая верхняя панель (вкладки | статистика | действия), карта слева, выборка справа */
   body[data-view="result"] #resultPane {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto auto auto minmax(0, 1fr);
     padding: 6px;
   }
+  body[data-view="result"] #tabs {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    gap: 0;
+    align-items: center;
+    margin: 0 0 6px;
+  }
+  #tabs button[data-tab] {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 9px;
+    border-radius: 0;
+    font-size: 13px;
+  }
+  #tabs button[data-tab] + button[data-tab] {
+    border-left: 0;
+  }
+  #tabs button[data-tab]:first-child {
+    border-radius: 6px 0 0 6px;
+  }
+  #tabs button[data-tab="notes"] {
+    border-radius: 0 6px 6px 0;
+  }
+  #tabs .result-stats {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 0 0 0 10px;
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+  }
+  #tabs .result-stats button,
+  #tabs .map-toggle {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+  #tabs .result-stats button {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+  }
+  #tabs:has(.result-stats) .map-toggle {
+    margin-left: 4px;
+  }
   body[data-view="result"] #map {
     grid-column: 1;
-    grid-row: 1 / -1;
+    grid-row: 2 / -1;
     width: 42vw; /* свёрнутая карта скрыта, и колонка схлопывается без лишнего gap */
     min-height: 0;
     max-height: none;
     margin: 0 8px 0 0;
     overflow: auto;
   }
-  #resultPane > #tabs,
   #resultPane > #error,
   #resultPane > #waitBox,
   #resultPane > .tab {
     grid-column: 2;
     min-width: 0;
-  }
-  #tabs {
-    grid-row: 1;
   }
   #error {
     grid-row: 2;
@@ -636,5 +682,12 @@
   }
   .tab.on {
     grid-row: 4;
+  }
+}
+
+/* На совсем узком альбоме (< 680 px) прячем «Время», чтобы все кнопки шеренги помещались без скролла */
+@media (pointer: coarse) and (min-width: 520px) and (max-width: 680px) and (max-height: 500px) and (orientation: landscape) {
+  #tabs .result-stats > span:nth-child(2) {
+    display: none;
   }
 }
