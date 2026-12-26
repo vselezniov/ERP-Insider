@@ -345,8 +345,9 @@
   /* Экран на вес золота */
   main,
   main.hide-palette {
-    gap: 4px;
+    gap: 10px; /* выборка и панель под ней не должны слипаться */
     padding: 4px;
+    background: var(--line); /* зазор читается как разделительная полоса */
   }
   main > aside,
   main > section,
