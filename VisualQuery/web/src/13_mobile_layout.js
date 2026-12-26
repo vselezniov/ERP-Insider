@@ -1,10 +1,17 @@
 // Мобильная навигация (MobileLayout): нижние кнопки «Поля / Запрос / Результат».
-// Класс только переключает body[data-view] и адаптирует подсказку пустого экрана;
-// всё остальное делает mobile.css, поэтому десктопная версия остаётся нетронутой.
+// Класс переключает body[data-view], адаптирует подсказку пустого экрана и текст
+// памятки, закрывает памятку тапом мимо и прячет предпросмотр на время набора текста.
 
 const MOBILE_QUERY = "(max-width: 720px), (pointer: coarse) and (max-height: 500px)";
 const MOBILE_EMPTY_HINT =
   "Отметьте колонки во вкладке «Поля» («✓» в строки, «Σ / #» в итоги) или выберите пример:";
+const MOBILE_HELP_ITEMS = [
+  "<b>Во вкладке «Поля»:</b> <b>✓</b> добавляет колонку в строки (или в группировку, если есть итоги); <b>Σ / #</b> добавляет итог; <b>⊳</b> добавляет фильтр.",
+  "<b>Во вкладке «Запрос»:</b> зелёный край — строки и группировка, синий — итоги, фиолетовый — вычисляемые формулы. В примерах карточки свёрнуты; нажатие раскрывает настройки.",
+  "<b>Точность и свой SQL:</b> показатели из разных таблиц считаются раздельными подзапросами без двойного счёта. Во вкладке <b>Результат → SQL</b> можно выполнить свой <code>SELECT</code>.",
+];
+const TEXT_INPUT_SELECTOR =
+  '#fieldsPane input:not([type="checkbox"]), #queryPane input:not([type="checkbox"]), #queryPane textarea';
 
 class MobileLayout {
   constructor(app) {
@@ -15,7 +22,10 @@ class MobileLayout {
 
   init() {
     this.buttons.forEach((btn) => (btn.onclick = () => this.show(btn.dataset.view)));
-    this.mobileMedia.addEventListener("change", () => this._syncEmptyHint());
+    this.mobileMedia.addEventListener("change", () => {
+      this._syncEmptyHint();
+      this._syncHelpText();
+    });
     this._watch("#gridBox", () => this._count("query", $("#gridBox").querySelectorAll(".qcol").length));
     this._watch("#tab-result", () => {
       this._count("result", $("#tab-result .result-stats b")?.textContent);
@@ -30,7 +40,25 @@ class MobileLayout {
     });
     // Тап мимо открытой памятки только закрывает её (захват: раньше кнопок под ней).
     document.addEventListener("click", (ev) => this._closeHelpOutside(ev), true);
+    this._watchKeyboardFocus();
+    this._syncHelpText();
     this.show("fields");
+  }
+
+  _watchKeyboardFocus() {
+    document.addEventListener("focusin", (ev) => {
+      if (this.mobileMedia.matches && ev.target.matches?.(TEXT_INPUT_SELECTOR)) {
+        document.body.classList.add("kb-typing");
+      }
+    });
+    document.addEventListener("focusout", () => {
+      setTimeout(() => {
+        const active = document.activeElement;
+        if (!this.mobileMedia.matches || !active?.matches?.(TEXT_INPUT_SELECTOR)) {
+          document.body.classList.remove("kb-typing");
+        }
+      }, 60);
+    });
   }
 
   _closeHelpOutside(ev) {
@@ -39,7 +67,7 @@ class MobileLayout {
     if (box.contains(ev.target) || ev.target.closest("#helpBtn")) return;
     ev.preventDefault();
     ev.stopPropagation();
-    box.querySelector("button").click();
+    $("#helpClose")?.click();
   }
 
   show(view) {
@@ -65,6 +93,17 @@ class MobileLayout {
     if (!hint.dataset.desktopText) hint.dataset.desktopText = hint.textContent;
     const nextText = this.mobileMedia.matches ? MOBILE_EMPTY_HINT : hint.dataset.desktopText;
     if (hint.textContent !== nextText) hint.textContent = nextText;
+  }
+
+  _syncHelpText() {
+    const items = document.querySelectorAll("#helpBox .help-list li");
+    items.forEach((li, i) => {
+      if (!li.dataset.desktopHtml) li.dataset.desktopHtml = li.innerHTML;
+      const mobileHtml = MOBILE_HELP_ITEMS[i];
+      if (!mobileHtml) return;
+      const nextHtml = this.mobileMedia.matches ? mobileHtml : li.dataset.desktopHtml;
+      if (li.innerHTML !== nextHtml) li.innerHTML = nextHtml;
+    });
   }
 }
 
