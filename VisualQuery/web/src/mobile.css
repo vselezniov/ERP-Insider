@@ -5,7 +5,8 @@
   Режим хранится в <body data-view="fields|query|result">, его меняет
   13_mobile_layout.js. Порядок стилей: общее, портрет, альбом.
 */
-#mobileNav {
+#mobileNav,
+#presetBtn {
   display: none;
 }
 
@@ -192,10 +193,69 @@
   }
   #map {
     flex: none;
+  }
+  #map .node text {
+    font-size: 11px;
+  }
+  #map .map-tip {
+    display: none;
+  }
+  /* Вкладки и карта в одну строку */
+  #tabs {
+    flex-wrap: nowrap;
+    gap: 3px;
     overflow-x: auto;
   }
-  #map svg {
-    min-width: 520px; /* подписи читаются, схема листается вбок */
+  #tabs button {
+    flex: none;
+    padding: 0 7px;
+    font-size: 12.5px;
+  }
+  #tabs .map-toggle {
+    margin-left: auto;
+    font-size: 0; /* длинную подпись заменяет короткая */
+  }
+  #tabs .map-toggle::after {
+    content: "Карта";
+    font-size: 12.5px;
+  }
+  /* В полосе выборки нет места под счётчик и CSV: они в режиме «Результат» */
+  body:not([data-view="result"]) .result-stats {
+    display: none;
+  }
+  /* Свой список примеров вместо системного */
+  #presets {
+    display: none;
+  }
+  header #presetBtn {
+    display: block;
+    flex: 1;
+  }
+  #presetSheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 75dvh;
+    margin: auto 0 0;
+    padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 16px 16px 0 0;
+    background: var(--card);
+    color: inherit;
+  }
+  #presetSheet::backdrop {
+    background: rgb(0 0 0 / 40%);
+  }
+  #presetSheet h3 {
+    margin: 10px 0 4px;
+    font-size: 12px;
+    opacity: 0.6;
+  }
+  #presetSheet button {
+    display: block;
+    width: 100%;
+    margin-bottom: 4px;
+    text-align: left;
+    font-size: 14px;
   }
   .tab.on {
     flex: 1;

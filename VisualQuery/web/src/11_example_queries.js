@@ -292,7 +292,13 @@ class QueryBuilderApp {
       if (found) this.loadPreset(found.build());
       ev.target.value = "";
     };
-    $("#clear").onclick = () => this.loadPreset({ fields: [], ...noExtras });
+    $("#clear").onclick = () => {
+      // Ручной SQL живёт в самом поле ввода, а не в состоянии: стираем отдельно.
+      const sqlEdit = $("#sqlEdit");
+      if (sqlEdit) sqlEdit.value = "";
+      $('#tabs [data-tab="result"]')?.click();
+      this.loadPreset({ fields: [], ...noExtras });
+    };
     $("#addFilter").onclick = () => this.addFilter();
     $("#addCompBtn").onclick = () => this.addComputed();
     $("#distinctChk").onchange = (ev) => {

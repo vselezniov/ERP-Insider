@@ -1,0 +1,35 @@
+// Список примеров для телефона (PresetSheet): выезжающая снизу панель.
+// Пункты берутся из <select id="presets">, выбор отдаётся ему же событием change,
+// поэтому логика примеров остаётся в одном месте. Вид задаёт mobile.css.
+
+class PresetSheet {
+  constructor(select) {
+    this.select = select;
+    this.dialog = h("dialog", { id: "presetSheet" });
+  }
+
+  init() {
+    this.select.before(h("button", { id: "presetBtn", onclick: () => this.open() }, "Примеры ▴"));
+    // Тап по затемнению вокруг панели закрывает её.
+    this.dialog.addEventListener("click", (ev) => ev.target === this.dialog && this.dialog.close());
+    document.body.append(this.dialog);
+  }
+
+  open() {
+    const groups = [...this.select.querySelectorAll("optgroup")];
+    const items = groups.flatMap((group) => [
+      h("h3", {}, group.label),
+      ...[...group.children].map((opt) => h("button", { onclick: () => this.pick(opt.value) }, opt.textContent)),
+    ]);
+    this.dialog.replaceChildren(h("div", {}, items));
+    this.dialog.showModal();
+  }
+
+  pick(value) {
+    this.dialog.close();
+    this.select.value = value;
+    this.select.dispatchEvent(new Event("change"));
+  }
+}
+
+new PresetSheet($("#presets")).init();

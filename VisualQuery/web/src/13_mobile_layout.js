@@ -32,6 +32,8 @@ class MobileLayout {
   }
 
   show(view) {
+    // Над «Полями» и «Запросом» вкладки скрыты, поэтому там всегда выборка.
+    if (view !== "result") $('#tabs [data-tab="result"]')?.click();
     document.body.dataset.view = view;
     this.buttons.forEach((btn) => btn.classList.toggle("on", btn.dataset.view === view));
   }

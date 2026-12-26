@@ -125,7 +125,8 @@ class SchemaMap {
       columns.push(connected.filter((t) => maxDepth - depthMemo[t.name] === colIdx));
     }
 
-    const NODE_W = 132, NODE_H = 30, GAP_X = 24, GAP_Y = 10, PAD = 4;
+    const narrow = window.matchMedia("(max-width: 720px)").matches;
+    const NODE_W = narrow ? 110 : 132, GAP_X = narrow ? 10 : 24, NODE_H = 30, GAP_Y = 10, PAD = 4;
     const pos = {};
     columns.forEach((col, x) =>
       col.forEach((t, y) => {
@@ -184,7 +185,7 @@ class SchemaMap {
       group.append(
         svgEl("title", {}, table.name),
         svgEl("rect", { x: nodePos.x, y: nodePos.y, width: NODE_W, height: NODE_H, rx: 6 }),
-        svgEl("text", { x: nodePos.x + 8, y: nodePos.y + NODE_H / 2 + 4 }, table.label),
+        svgEl("text", { x: nodePos.x + 5, y: nodePos.y + NODE_H / 2 + 4 }, table.label),
       );
       group.addEventListener("click", () => {
         this.app.state.openTables.add(table.name);
