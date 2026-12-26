@@ -455,7 +455,7 @@
   }
 }
 
-/* Телефон боком: min-width защищает от срабатывания при открытии клавиатуры в портрете */
+/* Телефон боком: ровно 50/50 рабочая панель и выборка; единый стиль кнопок внизу */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 500px) and (orientation: landscape) {
   body {
     display: grid;
@@ -466,7 +466,8 @@
     grid-column: 1 / -1;
     grid-row: 2;
   }
-  /* Слева вкладки (слитный переключатель), справа действия (плоские кнопки) */
+
+  /* Нижняя строка 50/50: слева навигация сегментом, справа кнопки действий в рамках */
   header,
   #mobileNav {
     grid-row: 3;
@@ -483,54 +484,71 @@
   }
   header {
     grid-column: 2;
-    gap: 2px;
+    gap: 5px;
     border-left: 1px solid var(--line);
   }
   header button,
   header #presetBtn,
   #mobileNav button {
-    height: 34px;
-    min-height: 34px;
+    height: 32px;
+    min-height: 32px;
     margin: 0;
-    padding: 0 6px;
+    padding: 0 8px;
     font-size: 13px;
     white-space: nowrap;
   }
   #mobileNav button {
+    padding: 0 4px;
     border-radius: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   #mobileNav button + button {
     border-left: 0;
   }
   #mobileNav button:first-child {
-    border-radius: 8px 0 0 8px;
+    border-radius: 6px 0 0 6px;
   }
   #mobileNav button:last-child {
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 6px 6px 0;
   }
   header button,
   header #presetBtn {
-    border-color: transparent;
-    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text);
+  }
+  header button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
     color: var(--accent);
   }
 
+  /* Верхние панели делятся ровно 50/50 строго по оси нижней границы */
   main,
   main.hide-palette {
     flex-direction: row;
+    gap: 6px;
     padding: 4px;
   }
   #fieldsPane,
   #queryPane {
-    flex: 1;
+    flex: 1 1 0;
     width: auto;
+    padding: 4px 6px;
+  }
+  #queryPane .zone {
+    padding: 6px;
+    margin-bottom: 6px;
   }
   #resultPane,
   body.kb-typing:not([data-view="result"]) #resultPane {
     order: 3;
-    flex: 0 0 56%;
+    flex: 1 1 0;
     width: auto;
     display: flex;
+    padding: 4px 6px;
   }
 
   /* В предпросмотре сбоку строка CSV скрыта ради высоты; в полной вкладке «Результат» доступна */
@@ -543,6 +561,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto auto auto minmax(0, 1fr);
+    padding: 6px;
   }
   body[data-view="result"] #map {
     grid-column: 1;
