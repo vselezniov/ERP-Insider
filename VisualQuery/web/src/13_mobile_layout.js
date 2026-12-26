@@ -8,6 +8,10 @@ const LANDSCAPE_QUERY =
   "(pointer: coarse) and (min-width: 520px) and (max-height: 500px) and (orientation: landscape)";
 const MOBILE_EMPTY_HINT =
   "Отметьте колонки во вкладке «Поля» («✓» в строки, «Σ / #» в итоги) или выберите пример:";
+const MOBILE_GRID_EMPTY_HINT =
+  "Отметьте «✓» у колонок во вкладке «Поля» — каждая станет столбцом запроса.";
+const MOBILE_DIMS_HINT =
+  "Чтобы посчитать итоги по группам, добавьте показатель кнопкой «Σ» или «#» во вкладке «Поля».";
 const MOBILE_HELP_ITEMS = [
   "<b>Во вкладке «Поля»:</b> <b>✓</b> добавляет колонку в строки (или в группировку, если есть итоги); <b>Σ / #</b> добавляет итог; <b>⊳</b> добавляет фильтр.",
   "<b>Во вкладке «Запрос»:</b> зелёный край — строки и группировка, синий — итоги, фиолетовый — вычисляемые формулы. В примерах карточки свёрнуты; нажатие раскрывает настройки.",
@@ -28,14 +32,18 @@ class MobileLayout {
     this.buttons.forEach((btn) => (btn.onclick = () => this.show(btn.dataset.view)));
     this.mobileMedia.addEventListener("change", () => {
       this._syncEmptyHint();
+      this._syncQueryHints();
       this._syncHelpText();
       this._syncLandscapeResultBar();
     });
     this.landscapeMedia.addEventListener("change", () => this._syncLandscapeResultBar());
     $("#tabs")?.addEventListener("click", () => this._syncLandscapeResultBar());
 
-    this._watch("#gridBox", () => this._count("query", $("#gridBox").querySelectorAll(".qcol").length));
-    this._watch("#tab-result", () => {
+    this._watch("#gridBox", { childList: true, subtree: true }, () => {
+      this._count("query", $("#gridBox").querySelectorAll(".qcol").length);
+      this._syncQueryHints();
+    });
+    this._watch("#tab-result", { childList: true, subtree: true }, () => {
       this._syncLandscapeResultBar();
       const countEl = $("#tab-result .result-stats b") || $("#tabs > .result-stats b");
       this._count("result", countEl?.textContent);
@@ -119,8 +127,8 @@ class MobileLayout {
     }
   }
 
-  _watch(selector, update) {
-    new MutationObserver(update).observe($(selector), { childList: true, subtree: true });
+  _watch(selector, options, update) {
+    new MutationObserver(update).observe($(selector), options);
     update();
   }
 
@@ -129,12 +137,20 @@ class MobileLayout {
     btn.textContent = value ? `${btn.dataset.title} · ${value}` : btn.dataset.title;
   }
 
+  _swapText(el, mobileText) {
+    if (!el || !el.textContent.trim()) return;
+    if (!el.dataset.desktopText) el.dataset.desktopText = el.textContent;
+    const nextText = this.mobileMedia.matches ? mobileText : el.dataset.desktopText;
+    if (el.textContent !== nextText) el.textContent = nextText;
+  }
+
   _syncEmptyHint() {
-    const hint = $("#tab-result .empty-cta .hint");
-    if (!hint) return;
-    if (!hint.dataset.desktopText) hint.dataset.desktopText = hint.textContent;
-    const nextText = this.mobileMedia.matches ? MOBILE_EMPTY_HINT : hint.dataset.desktopText;
-    if (hint.textContent !== nextText) hint.textContent = nextText;
+    this._swapText($("#tab-result .empty-cta .hint"), MOBILE_EMPTY_HINT);
+  }
+
+  _syncQueryHints() {
+    this._swapText($("#gridBox > p.hint"), MOBILE_GRID_EMPTY_HINT);
+    this._swapText($("#dimsHint"), MOBILE_DIMS_HINT);
   }
 
   _syncHelpText() {
