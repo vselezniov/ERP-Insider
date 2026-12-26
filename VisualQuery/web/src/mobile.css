@@ -230,19 +230,6 @@
     content: "Карта";
     font-size: 12.5px;
   }
-  /* «Строк / Время / CSV» одной тонкой строкой; она же отделяет выборку от панели */
-  .result-stats {
-    flex: none;
-    align-items: center;
-    margin: 0;
-    padding: 3px 2px 0;
-    font-size: 12px;
-  }
-  .result-stats button {
-    min-height: 26px;
-    padding: 0 8px;
-    font-size: 12px;
-  }
   /* Свой список примеров вместо системного */
   #presets {
     display: none;
