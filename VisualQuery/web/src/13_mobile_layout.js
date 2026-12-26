@@ -28,7 +28,18 @@ class MobileLayout {
       const open = [...this.app.state.openTables].filter((name) => !name.startsWith("__")).pop();
       document.getElementById("pal-" + open)?.scrollIntoView({ block: "nearest" });
     });
+    // Тап мимо открытой памятки только закрывает её (захват: раньше кнопок под ней).
+    document.addEventListener("click", (ev) => this._closeHelpOutside(ev), true);
     this.show("fields");
+  }
+
+  _closeHelpOutside(ev) {
+    const box = $("#helpBox");
+    if (!this.mobileMedia.matches || getComputedStyle(box).display === "none") return;
+    if (box.contains(ev.target) || ev.target.closest("#helpBtn")) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    box.querySelector("button").click();
   }
 
   show(view) {
