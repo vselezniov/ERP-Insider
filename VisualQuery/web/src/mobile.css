@@ -46,20 +46,50 @@
     white-space: nowrap;
   }
 
-  /* Памятка снизу (как и «Примеры») */
-  #helpBox {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 30;
-    max-height: 70dvh;
+  /* Единая нижняя геометрия для «Памятки» и «Примеров» */
+  #helpBox,
+  #presetSheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 75dvh;
     overflow: auto;
-    margin: 0;
-    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    margin: auto 0 0;
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom));
     border: 0;
     border-top: 2px solid var(--accent);
     border-radius: 16px 16px 0 0;
     background: var(--card);
+    color: var(--text);
+  }
+  #helpBox {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
     box-shadow: 0 0 0 100vmax rgb(0 0 0 / 55%);
+  }
+  #presetSheet::backdrop {
+    background: rgb(0 0 0 / 55%);
+  }
+  #helpBox .help-head,
+  #presetSheet .sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0 6px;
+    margin-bottom: 4px;
+    background: var(--card);
+    font-size: 15px;
+  }
+  #helpBox .help-close,
+  #presetSheet .sheet-head button {
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+    text-align: center;
+    font-size: 15px;
   }
 
   /* Поля ввода от 16px, иначе iOS увеличивает страницу при фокусе */
@@ -82,7 +112,7 @@
     font-size: 13.5px;
   }
 
-  /* Единая шкала кнопок под палец */
+  /* Единая шкала высот кнопок: 30 / 36 / 42 px */
   button,
   select,
   input:not([type="checkbox"]) {
@@ -90,22 +120,26 @@
   }
   .gc-tools button,
   .pill-add,
-  .pill-toggle {
+  .pill-toggle,
+  .result-stats button {
     min-height: 30px;
     min-width: 30px;
-    padding: 2px 8px;
+    padding: 2px 9px;
     font-size: 12.5px;
   }
   .gc-tools button {
     padding: 0 6px;
   }
-  .signbtn {
+  .signbtn,
+  .expr-help-btn {
     min-height: 36px;
-    min-width: 34px;
+    min-width: 36px;
+  }
+  .signbtn {
     font-size: 15px;
   }
   .empty-pill {
-    min-height: 34px;
+    min-height: 36px;
     padding: 5px 12px;
     font-size: 13px;
     line-height: 1.25;
@@ -159,15 +193,23 @@
     gap: 5px;
   }
   #tables .col .acts button {
-    height: 34px;
-    min-height: 34px;
+    height: 36px;
+    min-height: 36px;
     font-size: 14px;
   }
 
-  /* Панель «Запрос»: карточки, фильтры и автодополнение формул */
+  /* Панель «Запрос»: снимаем лишнюю матрёшку отступов вокруг .zone */
   #queryPane .zone {
-    padding: 8px;
+    padding: 0;
     margin-bottom: 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  #queryPane .zone + .zone {
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    margin-bottom: 0;
   }
   .qcol {
     padding: 8px;
@@ -191,10 +233,6 @@
   .measure-term-row input:not([type="checkbox"]),
   .measure-term-row select {
     max-width: none;
-  }
-  .expr-help-btn {
-    min-width: 34px;
-    min-height: 36px;
   }
   .expr-hint {
     font-size: 12px;
@@ -277,7 +315,8 @@
   }
   #tabs button {
     flex: none;
-    min-height: 32px;
+    height: 30px;
+    min-height: 30px;
     padding: 0 8px;
     font-size: 13px;
     white-space: nowrap;
@@ -321,15 +360,10 @@
     padding: 4px 8px;
   }
   .result-stats {
-    gap: 8px;
+    gap: 6px;
     margin-top: 6px;
-    padding: 5px 2px 1px;
+    padding: 4px 2px 0;
     font-size: 12px;
-  }
-  .result-stats button {
-    min-height: 28px;
-    padding: 2px 10px;
-    font-size: 12.5px;
   }
   .empty-cta {
     padding: 6px 4px;
@@ -391,45 +425,12 @@
     max-height: none;
   }
 
-  /* Панель «Примеры» снизу */
-  #presetSheet {
-    width: 100%;
-    max-width: 100%;
-    max-height: 75dvh;
-    overflow: auto;
-    margin: auto 0 0;
-    padding: 0 12px calc(12px + env(safe-area-inset-bottom));
-    border: 0;
-    border-radius: 16px 16px 0 0;
-    background: var(--card);
-    color: var(--text);
-  }
-  #presetSheet::backdrop {
-    background: rgb(0 0 0 / 55%);
-  }
-  #presetSheet .sheet-head {
-    position: sticky; /* крестик виден и после прокрутки списка */
-    top: 0;
-    z-index: 1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0 6px;
-    background: var(--card);
-    font-size: 15px;
-  }
-  #presetSheet .sheet-head button {
-    width: 34px;
-    min-height: 34px;
-    padding: 0;
-    text-align: center;
-    font-size: 15px;
-  }
+  /* Группы и строки внутри «Примеров» */
   #presetSheet h3 {
     margin: 10px 0 5px;
     padding: 4px 8px;
     border-left: 3px solid var(--accent);
-    border-radius: 4px;
+    border-radius: 6px;
     background: var(--code);
     color: var(--text);
     font-size: 12px;
@@ -440,14 +441,14 @@
   #presetSheet .sheet-list {
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 8px;
   }
   #presetSheet .sheet-list button {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    min-height: 40px;
+    min-height: 42px;
     padding: 8px 12px;
     margin: 0;
     border: 0;
@@ -497,7 +498,7 @@
   }
 }
 
-/* Телефон боком: 50/50 рабочая панель и выборка; единая верхняя строка и в «Результате» */
+/* Телефон боком: честная ширина рабочей панели, 2 колонки в .qrow и строка CSV на равных с портретом */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 500px) and (orientation: landscape) {
   body {
     display: grid;
@@ -509,7 +510,20 @@
     grid-row: 2;
   }
 
-  /* Нижняя строка 50/50: слева навигация сегментом, справа кнопки действий в рамках */
+  /* Шторки в альбоме не разъезжаются на всю ширину */
+  #presetSheet {
+    width: min(520px, 100%);
+    max-width: min(520px, 100%);
+    margin: auto auto 0;
+  }
+  #helpBox {
+    left: 50%;
+    right: auto;
+    width: min(520px, 100%);
+    transform: translateX(-50%);
+  }
+
+  /* Нижняя строка 50/50: единая высота 30 px */
   header,
   #mobileNav {
     grid-row: 3;
@@ -532,8 +546,8 @@
   header button,
   header #presetBtn,
   #mobileNav button {
-    height: 32px;
-    min-height: 32px;
+    height: 30px;
+    min-height: 30px;
     margin: 0;
     padding: 0 8px;
     font-size: 13px;
@@ -567,7 +581,7 @@
     color: var(--accent);
   }
 
-  /* Верхние панели делятся ровно 50/50 строго по оси нижней границы */
+  /* Верхние панели 50/50 (на очень широких экранах рабочая панель не раздувается сверх 440 px) */
   main,
   main.hide-palette {
     flex-direction: row;
@@ -577,12 +591,9 @@
   #fieldsPane,
   #queryPane {
     flex: 1 1 0;
+    max-width: 440px;
     width: auto;
     padding: 4px 6px;
-  }
-  #queryPane .zone {
-    padding: 6px;
-    margin-bottom: 6px;
   }
   #resultPane,
   body.kb-typing:not([data-view="result"]) #resultPane {
@@ -592,16 +603,41 @@
     display: flex;
     padding: 4px 6px;
   }
+
+  /* Компактные 2 колонки в карточках и 30 px кнопки таблицы полей */
+  .qrow {
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 4px 6px;
+    align-items: start;
+    margin-top: 5px;
+  }
+  .qlabel {
+    padding-top: 7px;
+  }
+  #tables .col .acts button {
+    height: 30px;
+    min-height: 30px;
+  }
+
+  /* Строка статистики с «↗ Ссылка» и «↓ CSV» доступна и в предпросмотре альбома */
+  body:not([data-view="result"]) .result-stats {
+    gap: 6px;
+    margin-top: 4px;
+    padding: 4px 2px 0;
+    font-size: 12px;
+  }
+  body:not([data-view="result"]) .result-stats button {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
+
   textarea#sqlEdit {
     min-height: 76px;
   }
   #tab-sql:has(#rawResult:not(:empty)) textarea#sqlEdit {
     flex: 0 0 82px;
-  }
-
-  /* В предпросмотре сбоку строка CSV скрыта ради высоты; в полной вкладке «Результат» переносится в верхний ряд */
-  body:not([data-view="result"]) .result-stats {
-    display: none;
   }
 
   /* «Результат»: вкладки и статистика над выборкой слева, кнопка «Карта» над самой картой справа */
@@ -660,10 +696,10 @@
   }
   #tabs .result-stats button,
   #tabs .map-toggle::after {
-    font-size: 12.5px;
+    font-size: 13px;
   }
   #tabs .map-toggle {
-    font-size: 0; /* не даём 12.5px перебить скрытие «Карта связей» */
+    font-size: 0; /* не даём 13px перебить скрытие «Карта связей» */
   }
   #tabs .result-stats button {
     border: 1px solid var(--line);
@@ -699,9 +735,10 @@
   }
 }
 
-/* На совсем узком альбоме (< 680 px) прячем «Время», чтобы все кнопки шеренги помещались без скролла */
+/* На узком альбоме прячем «Время», чтобы «↗ Ссылка / ↓ CSV» не уезжали ни в предпросмотре, ни в «Результате» */
 @media (pointer: coarse) and (min-width: 520px) and (max-width: 680px) and (max-height: 500px) and (orientation: landscape) {
-  #tabs .result-stats > span:nth-child(2) {
+  #tabs .result-stats > span:nth-child(2),
+  body:not([data-view="result"]) .result-stats > span:nth-child(2) {
     display: none;
   }
 }
