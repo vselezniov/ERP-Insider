@@ -294,6 +294,46 @@
 
 /* Телефон боком: выборка справа, панель слева */
 @media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  /* Высоты мало: шапка и навигация делят одну нижнюю строку */
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  #helpBox,
+  main {
+    grid-column: 1 / -1;
+  }
+  #helpBox {
+    grid-row: 1;
+  }
+  main {
+    grid-row: 2;
+  }
+  header,
+  #mobileNav {
+    grid-row: 3;
+    align-items: center;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  header {
+    grid-column: 1;
+    gap: 4px;
+  }
+  #mobileNav {
+    grid-column: 2;
+    gap: 4px;
+  }
+  header button,
+  #mobileNav button {
+    min-height: 36px;
+    padding: 0 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
   main,
   main.hide-palette {
     flex-direction: row;
@@ -307,5 +347,43 @@
     order: 3;
     flex: 0 0 56%;
     width: auto;
+  }
+}
+  /* «Результат»: карта слева, вкладки и выборка справа, а не друг под другом */
+  body[data-view="result"] #resultPane {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  body[data-view="result"] #map {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: 42vw; /* свёрнутая карта скрыта, и колонка схлопывается */
+    min-height: 0;
+    overflow: auto;
+  }
+  #resultPane > #tabs,
+  #resultPane > #error,
+  #resultPane > #waitBox,
+  #resultPane > .tab {
+    grid-column: 2;
+    min-width: 0;
+  }
+  #tabs {
+    grid-row: 1;
+  }
+  #error {
+    grid-row: 2;
+  }
+  #waitBox {
+    grid-row: 3;
+  }
+  .tab.on {
+    grid-row: 4;
+  }
+  /* Счётчик строк уже есть на кнопке; CSV доступен в портрете */
+  .result-stats {
+    display: none !important;
   }
 }
