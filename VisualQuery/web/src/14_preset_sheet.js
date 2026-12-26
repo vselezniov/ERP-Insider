@@ -17,10 +17,19 @@ class PresetSheet {
 
   open() {
     const groups = [...this.select.querySelectorAll("optgroup")];
-    const items = groups.flatMap((group) => [
-      h("h3", {}, group.label),
-      ...[...group.children].map((opt) => h("button", { onclick: () => this.pick(opt.value) }, opt.textContent)),
-    ]);
+    // Группа: цветной заголовок и общий список с разделителями.
+    const items = groups.map((group) =>
+      h(
+        "div",
+        {},
+        h("h3", {}, group.label),
+        h(
+          "div",
+          { class: "sheet-list" },
+          [...group.children].map((opt) => h("button", { onclick: () => this.pick(opt.value) }, opt.textContent)),
+        ),
+      ),
+    );
     const head = h(
       "div",
       { class: "sheet-head" },

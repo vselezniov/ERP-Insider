@@ -257,9 +257,35 @@
     background: rgb(0 0 0 / 40%);
   }
   #presetSheet h3 {
-    margin: 10px 0 4px;
-    font-size: 12px;
-    opacity: 0.6;
+    margin: 12px 4px 6px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  #presetSheet .sheet-list {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  #presetSheet .sheet-list button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 40px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  #presetSheet .sheet-list button + button {
+    border-top: 1px solid var(--line);
+  }
+  #presetSheet .sheet-list button::after {
+    content: "›";
+    padding-left: 8px;
+    color: var(--accent);
+    font-size: 20px;
   }
   #presetSheet .sheet-head {
     position: sticky; /* крестик виден и после прокрутки списка */
