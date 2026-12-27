@@ -295,34 +295,12 @@
     overflow: auto;
   }
 
-  #error,
-  #waitBox {
-    flex: none;
-    max-height: 100%;
-    overflow: auto;
-    font-size: 13px;
-  }
-
-  /* Карта связей и полоса вкладок */
-  #map {
-    flex: 0 1 auto;
-    max-height: 45%;
-    min-height: 0;
-    margin-bottom: 6px;
-    overflow: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  #map .map-legend,
-  #map .map-tip {
-    display: none;
-  }
-  #map .node text {
-    font-size: 11px;
-  }
+  /* Вкладки всегда над картой и контентом, а сама карта — строго под кнопкой «Карта» */
   #tabs {
+    order: -1;
     flex: none;
     flex-wrap: nowrap;
-    gap: 4px;
+    gap: 0;
     margin: 0 0 6px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -335,9 +313,21 @@
     flex: none;
     height: 30px;
     min-height: 30px;
-    padding: 0 8px;
+    padding: 0 9px;
     font-size: 13px;
     white-space: nowrap;
+  }
+  #tabs button[data-tab] {
+    border-radius: 0;
+  }
+  #tabs button[data-tab] + button[data-tab] {
+    border-left: 0;
+  }
+  #tabs button[data-tab]:first-child {
+    border-radius: 6px 0 0 6px;
+  }
+  #tabs button[data-tab="notes"] {
+    border-radius: 0 6px 6px 0;
   }
   #tabs .map-toggle {
     margin-left: auto;
@@ -352,13 +342,45 @@
     font-size: 13px;
   }
 
-  /* Таблица, статистика и пустое состояние */
+  #map {
+    order: 0;
+    flex: 0 1 auto;
+    max-height: 45%;
+    min-height: 0;
+    margin-bottom: 6px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #map .map-legend,
+  #map .map-tip {
+    display: none;
+  }
+  #map .node text {
+    font-size: 11px;
+  }
+  #error {
+    order: 1;
+    flex: none;
+    max-height: 100%;
+    overflow: auto;
+    font-size: 13px;
+  }
+  #waitBox {
+    order: 2;
+    flex: none;
+    max-height: 100%;
+    overflow: auto;
+    font-size: 13px;
+  }
   .tab.on {
+    order: 3;
     flex: 1;
     min-width: 0;
     min-height: 0;
     overflow: auto;
   }
+
+  /* Таблица, статистика и пустое состояние */
   #tab-result.on {
     display: flex;
     flex-direction: column;
@@ -516,7 +538,7 @@
   }
 }
 
-/* Телефон боком: выборка ВСЕГДА справа на всех 3 вкладках; в «Результате» «Карта» слева над картой */
+/* Телефон боком: единая ширина левой и правой частей во всех 3 вкладках; CSV только в «Результате» */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
   body {
     display: grid;
@@ -599,7 +621,7 @@
     color: var(--accent);
   }
 
-  /* Верхние панели 50/50 (рабочая панель не раздувается сверх 440 px) */
+  /* Единая ширина левой колонки (Поля / Запрос / Карта) — таблица справа больше не прыгает и не режет столбцы */
   main,
   main.hide-palette {
     flex-direction: row;
@@ -608,8 +630,8 @@
   }
   #fieldsPane,
   #queryPane {
-    flex: 1 1 0;
-    max-width: 440px;
+    flex: 0 0 clamp(300px, 42vw, 348px);
+    max-width: none;
     width: auto;
     padding: 4px 6px;
   }
@@ -624,6 +646,11 @@
   }
   body:not([data-view="result"]) #resultPane {
     overflow: auto;
+  }
+
+  /* В предпросмотре сбоку строка CSV скрыта, чтобы таблица показывала максимум строк без обрезки */
+  body:not([data-view="result"]) .result-stats {
+    display: none;
   }
 
   /* Компактные 2 колонки в карточках и 30 px кнопки таблицы полей */
@@ -641,20 +668,6 @@
     min-height: 30px;
   }
 
-  /* Строка статистики с «↗ Ссылка» и «↓ CSV» доступна и в предпросмотре альбома */
-  body:not([data-view="result"]) .result-stats {
-    gap: 6px;
-    margin-top: 4px;
-    padding: 4px 2px 0;
-    font-size: 12px;
-  }
-  body:not([data-view="result"]) .result-stats button {
-    height: 30px;
-    min-height: 30px;
-    padding: 0 9px;
-    font-size: 13px;
-  }
-
   textarea#sqlEdit {
     min-height: 76px;
   }
@@ -662,7 +675,7 @@
     flex: 0 0 82px;
   }
 
-  /* «Результат»: слева «Карта» над картой, справа вкладки [Результат|SQL|...] над выборкой */
+  /* «Результат»: слева «Карта» над картой (та же ширина 42vw), справа [Результат|SQL|...] над выборкой */
   body[data-view="result"] #resultPane {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -670,9 +683,9 @@
     padding: 6px;
   }
   body[data-view="result"] #tabs {
+    order: 0;
     grid-column: 1 / -1;
     grid-row: 1;
-    gap: 0;
     align-items: center;
     margin: 0 0 6px;
   }
@@ -688,22 +701,6 @@
   }
   #tabs:has(.result-stats) .map-toggle {
     margin-right: 10px;
-  }
-  #tabs button[data-tab] {
-    height: 30px;
-    min-height: 30px;
-    padding: 0 9px;
-    border-radius: 0;
-    font-size: 13px;
-  }
-  #tabs button[data-tab] + button[data-tab] {
-    border-left: 0;
-  }
-  #tabs button[data-tab]:first-child {
-    border-radius: 6px 0 0 6px;
-  }
-  #tabs button[data-tab="notes"] {
-    border-radius: 0 6px 6px 0;
   }
   #tabs .result-stats {
     flex: 1 1 auto;
@@ -738,7 +735,7 @@
   body[data-view="result"] #map {
     grid-column: 1;
     grid-row: 2 / -1;
-    width: clamp(250px, 38vw, 330px); /* свёрнутая карта скрыта, и колонка схлопывается без лишнего gap */
+    width: clamp(296px, calc(42vw - 4px), 344px); /* совпадает со швом на «Полях» и «Запросе» */
     min-height: 0;
     max-height: none;
     margin: 0 8px 0 0;
@@ -761,10 +758,9 @@
   }
 }
 
-/* На узком альбоме прячем «Время», чтобы «↗ Ссылка / ↓ CSV» не уезжали ни в предпросмотре, ни в «Результате» */
+/* На узком альбоме прячем «Время», чтобы «↗ Ссылка / ↓ CSV» не уезжали в верхней шеренге «Результата» */
 @media (pointer: coarse) and (min-width: 520px) and (max-width: 680px) and (max-height: 560px) and (orientation: landscape) {
-  #tabs .result-stats > .stat-time,
-  body:not([data-view="result"]) .result-stats > .stat-time {
+  #tabs .result-stats > .stat-time {
     display: none;
   }
 }
