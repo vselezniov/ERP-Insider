@@ -670,7 +670,7 @@
     flex: 0 0 82px;
   }
 
-  /* «Результат»: таблица/SQL слева, статистика и экспорт в шеренге сверху, карта справа под кнопкой «Карта» */
+  /* «Результат»: вкладки слева (0), статистика и экспорт в центре (1), кнопка «Карта» намертво справа (2) */
   body[data-view="result"] #resultPane {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -684,12 +684,14 @@
     margin: 0 0 6px;
   }
   #tabs button[data-tab] {
+    order: 0;
     height: 30px;
     min-height: 30px;
     padding: 0 9px;
     font-size: 13px;
   }
   #tabs .result-stats {
+    order: 1;
     flex: 1 1 auto;
     min-width: 0;
     flex-wrap: nowrap;
@@ -723,6 +725,7 @@
     font-size: 13px;
   }
   #tabs .map-toggle {
+    order: 2;
     margin-left: auto;
     font-size: 0;
   }
