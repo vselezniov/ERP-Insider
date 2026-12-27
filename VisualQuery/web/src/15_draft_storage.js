@@ -4,12 +4,10 @@
 
 const DRAFT_KEY = "vq-draft-v1";
 const HASH_PREFIX = "#q=";
-const SHARE_MOBILE_QUERY = "(max-width: 720px), (pointer: coarse) and (max-height: 500px)";
 
 class QueryShareAndDraft {
   constructor(app) {
     this.app = app;
-    this.mobileMedia = window.matchMedia(SHARE_MOBILE_QUERY);
     this._initialized = false;
     this._restoring = false;
     this._dirtyBeforeRestore = false;
@@ -168,7 +166,7 @@ class QueryShareAndDraft {
     const encoded = await this._encodePayload(compact);
     const url = location.origin + location.pathname + location.search + HASH_PREFIX + encoded;
 
-    if (this.mobileMedia.matches && navigator.share) {
+    if (isMobileView() && navigator.share) {
       try {
         await navigator.share({ title: "VisualQuery — запрос", url });
         return;

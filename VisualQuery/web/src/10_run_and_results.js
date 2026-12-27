@@ -109,7 +109,7 @@ class ResultView {
       "div",
       { class: "result-stats" },
       h("span", {}, "Строк: ", h("b", {}, result.rows.length)),
-      result._elapsed !== undefined ? h("span", {}, "Время: ", h("b", {}, result._elapsed), " мс") : "",
+      result._elapsed !== undefined ? h("span", { class: "stat-time" }, "Время: ", h("b", {}, result._elapsed), " мс") : "",
       h("span", { class: "spacer" }),
       h("button", { title: "Скачать таблицу в CSV (Excel)", onclick: () => CsvExporter.download(result) }, "↓ CSV"),
     );

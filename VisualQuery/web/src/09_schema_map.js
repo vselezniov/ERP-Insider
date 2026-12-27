@@ -125,7 +125,7 @@ class SchemaMap {
       columns.push(connected.filter((t) => maxDepth - depthMemo[t.name] === colIdx));
     }
 
-    const narrow = window.matchMedia("(max-width: 720px), (pointer: coarse) and (max-height: 500px)").matches;
+    const narrow = isMobileView();
     const NODE_W = narrow ? 114 : 132, GAP_X = narrow ? 12 : 24, NODE_H = 30, GAP_Y = 10, PAD = 4;
     const pos = {};
     columns.forEach((col, x) =>

@@ -1,11 +1,10 @@
 // Мобильная навигация (MobileLayout): нижние кнопки «Поля / Запрос / Результат».
 // Класс переключает body[data-view], адаптирует подсказки под телефон,
-// прячет предпросмотр на время набора текста и в альбоме объединяет панель
-// вкладки «Результат» в одну верхнюю строку.
+// прячет предпросмотр при реальном появлении клавиатуры (visualViewport)
+// и в альбоме объединяет панель вкладки «Результат» в одну верхнюю строку.
 
-const MOBILE_QUERY = "(max-width: 720px), (pointer: coarse) and (max-height: 500px)";
 const LANDSCAPE_QUERY =
-  "(pointer: coarse) and (min-width: 520px) and (max-height: 500px) and (orientation: landscape)";
+  "(pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape)";
 const MOBILE_EMPTY_HINT =
   "Отметьте колонки во вкладке «Поля» («✓» в строки, «Σ / #» в итоги) или выберите пример:";
 const MOBILE_GRID_EMPTY_HINT =
@@ -24,19 +23,25 @@ class MobileLayout {
   constructor(app) {
     this.app = app;
     this.buttons = [...document.querySelectorAll("#mobileNav button")];
-    this.mobileMedia = window.matchMedia(MOBILE_QUERY);
     this.landscapeMedia = window.matchMedia(LANDSCAPE_QUERY);
+    this._kbBaseline = 0;
   }
 
   init() {
     this.buttons.forEach((btn) => (btn.onclick = () => this.show(btn.dataset.view)));
-    this.mobileMedia.addEventListener("change", () => {
+    MOBILE_MEDIA.addEventListener("change", () => {
+      if (!isMobileView()) $("#presetSheet")?.close();
       this._syncEmptyHint();
       this._syncQueryHints();
       this._syncHelpText();
+      this._syncKeyboard?.();
       this._syncLandscapeResultBar();
     });
-    this.landscapeMedia.addEventListener("change", () => this._syncLandscapeResultBar());
+    this.landscapeMedia.addEventListener("change", () => {
+      this._kbBaseline = 0;
+      this._syncKeyboard?.();
+      this._syncLandscapeResultBar();
+    });
     $("#tabs")?.addEventListener("click", () => this._syncLandscapeResultBar());
 
     this._watch("#gridBox", { childList: true, subtree: true }, () => {
@@ -58,30 +63,44 @@ class MobileLayout {
     });
     // Тап мимо открытой памятки только закрывает её (захват: раньше кнопок под ней).
     document.addEventListener("click", (ev) => this._closeHelpOutside(ev), true);
-    this._watchKeyboardFocus();
+    this._watchKeyboardViewport();
     this._syncHelpText();
     this.show("fields");
   }
 
-  _watchKeyboardFocus() {
-    document.addEventListener("focusin", (ev) => {
-      if (this.mobileMedia.matches && ev.target.matches?.(TEXT_INPUT_SELECTOR)) {
-        document.body.classList.add("kb-typing");
+  _watchKeyboardViewport() {
+    const viewportHeight = () => window.visualViewport?.height || window.innerHeight;
+    const syncKeyboard = () => {
+      if (!isMobileView() || document.body.dataset.view === "result") {
+        document.body.classList.remove("kb-typing");
+        return;
       }
+      const inText = Boolean(document.activeElement?.matches?.(TEXT_INPUT_SELECTOR));
+      const curH = viewportHeight();
+      if (!inText) {
+        this._kbBaseline = curH;
+        document.body.classList.remove("kb-typing");
+        return;
+      }
+      if (!this._kbBaseline) this._kbBaseline = curH;
+      document.body.classList.toggle("kb-typing", this._kbBaseline - curH > 110);
+    };
+
+    this._syncKeyboard = syncKeyboard;
+    document.addEventListener("focusin", (ev) => {
+      if (!isMobileView() || !ev.target.matches?.(TEXT_INPUT_SELECTOR)) return;
+      if (!this._kbBaseline) this._kbBaseline = viewportHeight();
+      setTimeout(syncKeyboard, 150);
     });
     document.addEventListener("focusout", () => {
-      setTimeout(() => {
-        const active = document.activeElement;
-        if (!this.mobileMedia.matches || !active?.matches?.(TEXT_INPUT_SELECTOR)) {
-          document.body.classList.remove("kb-typing");
-        }
-      }, 60);
+      setTimeout(syncKeyboard, 80);
     });
+    window.visualViewport?.addEventListener("resize", syncKeyboard);
   }
 
   _closeHelpOutside(ev) {
     const box = $("#helpBox");
-    if (!this.mobileMedia.matches || getComputedStyle(box).display === "none") return;
+    if (!isMobileView() || getComputedStyle(box).display === "none") return;
     if (box.contains(ev.target) || ev.target.closest("#helpBtn")) return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -89,10 +108,12 @@ class MobileLayout {
   }
 
   show(view) {
-    // Над «Полями» и «Запросом» вкладки скрыты, поэтому там всегда выборка.
-    if (view !== "result") $('#tabs [data-tab="result"]')?.click();
+    if (view === "result" && document.activeElement?.matches?.(TEXT_INPUT_SELECTOR)) {
+      document.activeElement.blur();
+    }
     document.body.dataset.view = view;
     this.buttons.forEach((btn) => btn.classList.toggle("on", btn.dataset.view === view));
+    this._syncKeyboard?.();
     this._syncLandscapeResultBar();
   }
 
@@ -140,7 +161,7 @@ class MobileLayout {
   _swapText(el, mobileText) {
     if (!el || !el.textContent.trim()) return;
     if (!el.dataset.desktopText) el.dataset.desktopText = el.textContent;
-    const nextText = this.mobileMedia.matches ? mobileText : el.dataset.desktopText;
+    const nextText = isMobileView() ? mobileText : el.dataset.desktopText;
     if (el.textContent !== nextText) el.textContent = nextText;
   }
 
@@ -159,7 +180,7 @@ class MobileLayout {
       if (!li.dataset.desktopHtml) li.dataset.desktopHtml = li.innerHTML;
       const mobileHtml = MOBILE_HELP_ITEMS[i];
       if (!mobileHtml) return;
-      const nextHtml = this.mobileMedia.matches ? mobileHtml : li.dataset.desktopHtml;
+      const nextHtml = isMobileView() ? mobileHtml : li.dataset.desktopHtml;
       if (li.innerHTML !== nextHtml) li.innerHTML = nextHtml;
     });
   }
