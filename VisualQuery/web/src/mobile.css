@@ -3,7 +3,7 @@
   другая расстановка трёх колонок. Идея: выборка всегда на виду сверху,
   а под ней панель «Поля» или «Запрос» (тап по полю сразу виден в таблице).
   Режим хранится в <body data-view="fields|query|result">, его меняет
-  13_mobile_layout.js. Порядок стилей: общее, тёмная тема, альбом.
+  13_mobile_layout.js. Единая сетка: кнопки 28/32/36/40px, шрифты 12/13/14/16px.
 */
 #mobileNav,
 #presetBtn {
@@ -78,10 +78,10 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 0 6px;
+    padding: 8px 0;
     margin-bottom: 4px;
     background: var(--card);
-    font-size: 15px;
+    font-size: 14px;
   }
   #helpBox .help-close,
   #presetSheet .sheet-head button {
@@ -89,7 +89,7 @@
     min-height: 36px;
     padding: 0;
     text-align: center;
-    font-size: 15px;
+    font-size: 14px;
   }
 
   /* Поля ввода от 16px, иначе iOS увеличивает страницу при фокусе */
@@ -106,13 +106,13 @@
   #search {
     min-height: 36px;
     margin-bottom: 6px;
-    padding: 5px 10px;
+    padding: 4px 10px;
   }
   #search::placeholder {
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
-  /* Единая шкала высот кнопок: 30 / 36 / 42 px */
+  /* Единая шкала высот кнопок: 28 / 32 / 36 / 40 px */
   button,
   select,
   input:not([type="checkbox"]) {
@@ -122,13 +122,19 @@
   .pill-add,
   .pill-toggle,
   .result-stats button {
-    min-height: 30px;
-    min-width: 30px;
-    padding: 2px 9px;
-    font-size: 12.5px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .gc-tools {
+    gap: 2px;
+    margin-left: auto;
   }
   .gc-tools button {
-    padding: 0 6px;
+    width: 28px;
+    min-width: 28px;
+    padding: 0;
   }
   .signbtn,
   .expr-help-btn {
@@ -136,11 +142,11 @@
     min-width: 36px;
   }
   .signbtn {
-    font-size: 15px;
+    font-size: 16px;
   }
   .empty-pill {
     min-height: 36px;
-    padding: 5px 12px;
+    padding: 4px 12px;
     font-size: 13px;
     line-height: 1.25;
     max-width: 100%;
@@ -183,14 +189,14 @@
     font-size: 14px;
   }
   #tables .col {
-    padding: 5px 0 5px 6px;
+    padding: 4px 0 4px 6px;
   }
   #tables .col .lbl {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   #tables .col .acts {
-    grid-template-columns: repeat(3, 38px);
-    gap: 5px;
+    grid-template-columns: repeat(3, 36px);
+    gap: 4px;
   }
   #tables .col .acts button {
     height: 36px;
@@ -198,7 +204,7 @@
     font-size: 14px;
   }
 
-  /* Панель «Запрос»: снимаем лишнюю матрёшку отступов вокруг .zone */
+  /* Панель «Запрос»: убираем лишнюю матрёшку отступов вокруг .zone */
   #queryPane .zone {
     padding: 0;
     margin-bottom: 8px;
@@ -215,18 +221,14 @@
     padding: 8px;
     margin-bottom: 8px;
   }
-  .gc-tools {
-    gap: 4px;
-    margin-left: auto;
-  }
   .qrow {
     grid-template-columns: 1fr;
-    gap: 3px;
+    gap: 4px;
     margin-top: 6px;
   }
   .qlabel {
     padding-top: 0;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .filter .row input:not([type="checkbox"]),
   .filter .row select,
@@ -241,7 +243,7 @@
     max-height: 140px;
   }
   .ac-item {
-    padding: 7px 9px;
+    padding: 6px 8px;
     font-size: 13px;
   }
 
@@ -325,9 +327,9 @@
   }
   #tabs button {
     flex: none;
-    height: 30px;
-    min-height: 30px;
-    padding: 0 9px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 8px;
     font-size: 13px;
     white-space: nowrap;
   }
@@ -370,7 +372,7 @@
     overflow: auto;
   }
 
-  /* Таблица, статистика и пустое состояние */
+  /* Таблица: рамка .scroll обнимает последнюю строку без белой пустоты и двойного бордера */
   #tab-result.on {
     display: flex;
     flex-direction: column;
@@ -381,19 +383,29 @@
     -webkit-overflow-scrolling: touch;
   }
   #tab-result .scroll {
-    flex: 1;
+    flex: 0 1 auto;
     min-height: 0;
     max-height: none;
+  }
+  #tab-result tbody tr:last-child td {
+    border-bottom: 0;
   }
   th,
   td {
     padding: 4px 8px;
+    font-size: 13px;
+    line-height: 1.35;
   }
   .result-stats {
-    gap: 6px;
+    gap: 8px;
     margin-top: 6px;
     padding: 4px 2px 0;
     font-size: 12px;
+  }
+  .result-stats .stat-time::before {
+    content: "·";
+    margin-right: 8px;
+    color: var(--muted);
   }
   .empty-cta {
     padding: 6px 4px;
@@ -403,7 +415,7 @@
     margin: 0 0 4px;
   }
   .empty-cta p.hint {
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.35;
     margin: 0;
   }
@@ -425,7 +437,7 @@
   }
   textarea#sqlEdit {
     flex: 1 1 140px;
-    min-height: 115px;
+    min-height: 112px;
     line-height: 1.35;
     resize: none;
   }
@@ -440,7 +452,7 @@
     display: none;
   }
   #tab-sql:has(#rawResult:not(:empty)) textarea#sqlEdit {
-    flex: 0 0 130px;
+    flex: 0 0 128px;
   }
   #rawResult {
     flex: 1 1 auto;
@@ -450,14 +462,14 @@
     flex-direction: column;
   }
   #rawResult .scroll {
-    flex: 1;
+    flex: 0 1 auto;
     min-height: 0;
     max-height: none;
   }
 
   /* Группы и строки внутри «Примеров» */
   #presetSheet h3 {
-    margin: 10px 0 5px;
+    margin: 8px 0 4px;
     padding: 4px 8px;
     border-left: 3px solid var(--accent);
     border-radius: 6px;
@@ -478,7 +490,7 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    min-height: 42px;
+    min-height: 40px;
     padding: 8px 12px;
     margin: 0;
     border: 0;
@@ -493,7 +505,7 @@
     content: "›";
     padding-left: 8px;
     color: var(--accent);
-    font-size: 18px;
+    font-size: 16px;
     line-height: 1;
   }
 
@@ -507,7 +519,7 @@
     border-top: 1px solid var(--line);
   }
   #mobileNav button {
-    min-height: 42px;
+    min-height: 40px;
     font-size: 14px;
     font-weight: 500;
   }
@@ -528,12 +540,15 @@
   }
 }
 
-/* Телефон боком: просчитанные пропорции 54/46 (работа/предпросмотр) и 60/40 (результат/карта) */
+/* Телефон боком: единая расчётная ось --split с учётом safe-area и компактная шкала 28 / 32 px */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
   body {
+    --split: clamp(344px, 48%, 388px);
     display: grid;
-    grid-template-columns: clamp(368px, 54vw, 448px) minmax(0, 1fr);
+    grid-template-columns: var(--split) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
   main {
     grid-column: 1 / -1;
@@ -553,13 +568,13 @@
     transform: translateX(-50%);
   }
 
-  /* Нижняя строка совпадает по оси с панелями (54vw | остаток), высота 30 px */
+  /* Нижняя строка: левая и правая группы привязаны ровно к оси --split, единая высота 32 px */
   header,
   #mobileNav {
     grid-row: 3;
     align-items: center;
     margin: 0;
-    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
     background: var(--card);
     border: 0;
     border-top: 1px solid var(--line);
@@ -570,18 +585,22 @@
   }
   header {
     grid-column: 2;
-    gap: 5px;
+    justify-content: flex-end;
+    gap: 4px;
     border-left: 1px solid var(--line);
   }
   header button,
   header #presetBtn,
   #mobileNav button {
-    height: 30px;
-    min-height: 30px;
+    height: 32px;
+    min-height: 32px;
     margin: 0;
     padding: 0 8px;
     font-size: 13px;
     white-space: nowrap;
+  }
+  header #presetBtn {
+    flex: 0 0 auto;
   }
   #mobileNav button {
     padding: 0 4px;
@@ -611,19 +630,19 @@
     color: var(--accent);
   }
 
-  /* Рабочая панель 54vw (-7px зазора = ровно по шву нижней полосы), предпросмотр занимает остаток */
+  /* Панели делятся строго по оси --split (padding 4px 8px + gap 8px => центр зазора ровно в --split) */
   main,
   main.hide-palette {
     flex-direction: row;
-    gap: 6px;
-    padding: 4px;
+    gap: 8px;
+    padding: 4px 8px;
   }
   #fieldsPane,
   #queryPane {
-    flex: 0 0 clamp(361px, calc(54vw - 7px), 441px);
+    flex: 0 0 calc(var(--split) - 12px);
     max-width: none;
     width: auto;
-    padding: 4px 6px;
+    padding: 6px 8px;
   }
   #resultPane,
   body.kb-typing:not([data-view="result"]) #resultPane {
@@ -632,51 +651,50 @@
     max-height: none;
     width: auto;
     display: flex;
-    padding: 4px 6px;
+    padding: 6px 8px;
   }
   body:not([data-view="result"]) #resultPane {
     overflow: auto;
   }
 
-  /* Компактная карточка и предпросмотр, чтобы в 46vw влезал «Остаток» без обрезки */
+  /* Компактная карточка в альбоме и скрытая строка CSV в предпросмотре */
   .sentence {
     margin: 0 0 6px;
-    padding: 5px 8px;
-    font-size: 12.5px;
+    padding: 4px 8px;
+    font-size: 12px;
   }
   .qcol {
     padding: 6px 8px;
     margin-bottom: 6px;
   }
-  body:not([data-view="result"]) #resultPane th,
-  body:not([data-view="result"]) #resultPane td {
-    padding: 4px 6px;
-    font-size: 12.5px;
-  }
   body:not([data-view="result"]) .result-stats {
     display: none;
   }
 
-  /* Компактные 2 колонки в карточках и 30 px кнопки таблицы полей */
+  /* Компактные 2 колонки в карточках и квадратные 32x32 кнопки таблицы полей */
   .qrow {
-    grid-template-columns: 74px minmax(0, 1fr);
-    gap: 4px 6px;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 4px 8px;
     align-items: start;
-    margin-top: 5px;
+    margin-top: 6px;
   }
   .qlabel {
-    padding-top: 7px;
+    padding-top: 8px;
+  }
+  #tables .col .acts {
+    grid-template-columns: repeat(3, 32px);
+    gap: 4px;
   }
   #tables .col .acts button {
-    height: 30px;
-    min-height: 30px;
+    height: 32px;
+    min-height: 32px;
   }
 
   textarea#sqlEdit {
     min-height: 76px;
   }
   #tab-sql:has(#rawResult:not(:empty)) textarea#sqlEdit {
-    flex: 0 0 82px;
+    flex: 0 0 84px;
   }
 
   /* «Результат»: вкладки слева (0), статистика и ↗/↓ в центре (1), «Карта» намертво справа (2) */
@@ -684,19 +702,19 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto minmax(0, 1fr);
-    padding: 4px 6px;
+    padding: 6px 8px;
   }
   body[data-view="result"] #tabs {
     grid-column: 1 / -1;
     grid-row: 1;
     align-items: center;
-    margin: 0 0 4px;
+    margin: 0 0 6px;
   }
   #tabs button[data-tab] {
     order: 0;
-    height: 30px;
-    min-height: 30px;
-    padding: 0 9px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 8px;
     font-size: 13px;
   }
   #tabs .result-stats {
@@ -704,8 +722,8 @@
     flex: 1 1 auto;
     min-width: 0;
     flex-wrap: nowrap;
-    gap: 6px;
-    margin: 0 4px 0 6px;
+    gap: 8px;
+    margin: 0 4px 0 8px;
     padding: 0;
     border: 0;
     font-size: 12px;
@@ -719,9 +737,9 @@
   }
   #tabs .result-stats button,
   #tabs .map-toggle {
-    height: 30px;
-    min-height: 30px;
-    padding: 0 9px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 8px;
     border-radius: 6px;
   }
   #tabs .result-stats button {
@@ -759,7 +777,7 @@
   body[data-view="result"] #map {
     grid-column: 2;
     grid-row: 2 / -1;
-    width: clamp(280px, 40vw, 330px);
+    width: clamp(280px, 38vw, 328px);
     min-height: 0;
     max-height: none;
     margin: 0 0 0 8px;
