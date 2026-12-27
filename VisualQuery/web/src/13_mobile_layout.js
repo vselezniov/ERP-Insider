@@ -117,8 +117,7 @@ class MobileLayout {
     this._syncLandscapeResultBar();
   }
 
-  // В альбоме на вкладке «Результат» при свёрнутой карте переносим .result-stats в верхнюю строку #tabs;
-  // при раскрытой карте .result-stats остаётся под правой таблицей, как на «Полях» и «Запросе».
+  // В альбоме на вкладке «Результат» статистика и «↗ Ссылка / ↓ CSV» всегда живут в верхней строке #tabs.
   _syncLandscapeResultBar() {
     const tabs = $("#tabs");
     const resultTab = $("#tab-result");
@@ -127,8 +126,7 @@ class MobileLayout {
     const wantInTabs =
       this.landscapeMedia.matches &&
       document.body.dataset.view === "result" &&
-      resultTab.classList.contains("on") &&
-      this.app.map.collapsed;
+      resultTab.classList.contains("on");
 
     const statsInTabs = tabs.querySelector(":scope > .result-stats");
     const statsInTab = resultTab.querySelector(":scope > .result-stats");
