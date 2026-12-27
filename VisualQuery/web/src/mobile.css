@@ -295,23 +295,9 @@
     overflow: auto;
   }
 
-  /* В портрете порядок естественный: карта сверху -> полоса #tabs посередине над таблицей -> таблица */
-  #map {
-    flex: 0 1 auto;
-    max-height: 45%;
-    min-height: 0;
-    margin-bottom: 6px;
-    overflow: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  #map .map-legend,
-  #map .map-tip {
-    display: none;
-  }
-  #map .node text {
-    font-size: 11px;
-  }
+  /* В портрете: вкладки наверху над таблицей, а раскрытая карта — внизу под таблицей */
   #tabs {
+    order: 0;
     flex: none;
     flex-wrap: nowrap;
     gap: 0;
@@ -356,18 +342,42 @@
     font-size: 13px;
   }
 
-  #error,
+  #error {
+    order: 1;
+    flex: none;
+    max-height: 100%;
+    overflow: auto;
+    font-size: 13px;
+  }
   #waitBox {
+    order: 2;
     flex: none;
     max-height: 100%;
     overflow: auto;
     font-size: 13px;
   }
   .tab.on {
+    order: 3;
     flex: 1;
     min-width: 0;
     min-height: 0;
     overflow: auto;
+  }
+  #map {
+    order: 4;
+    flex: 0 1 auto;
+    max-height: 42%;
+    min-height: 0;
+    margin: 6px 0 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #map .map-legend,
+  #map .map-tip {
+    display: none;
+  }
+  #map .node text {
+    font-size: 11px;
   }
 
   /* Таблица, статистика и пустое состояние */
@@ -528,7 +538,7 @@
   }
 }
 
-/* Телефон боком: слева «Карта» + карта, в центре статистика + ↗/↓, справа [Результат|SQL|...] + таблица */
+/* Телефон боком: естественная шеренга [Результат|SQL|...] Строк/Время [↗ Ссылка][↓ CSV] [Карта], таблица слева и карта справа */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
   body {
     display: grid;
@@ -611,7 +621,7 @@
     color: var(--accent);
   }
 
-  /* Единая ширина левой колонки (Поля / Запрос / Карта) — таблица справа не прыгает и не режет столбцы */
+  /* Ширина левой колонки (Поля / Запрос) подогнана так, чтобы «Остаток» в таблице справа не резался */
   main,
   main.hide-palette {
     flex-direction: row;
@@ -665,39 +675,34 @@
     flex: 0 0 82px;
   }
 
-  /* «Результат»: вверху шеренга [Карта] ... Строк/Время [↗ Ссылка][↓ CSV] [Результат|SQL|...], ниже карта слева и таблица справа */
+  /* «Результат»: таблица/SQL слева, статистика и экспорт в шеренге сверху, карта справа под кнопкой «Карта» */
   body[data-view="result"] #resultPane {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto minmax(0, 1fr);
     padding: 6px;
   }
   body[data-view="result"] #tabs {
+    order: 0;
     grid-column: 1 / -1;
     grid-row: 1;
     align-items: center;
     margin: 0 0 6px;
   }
-  #tabs .map-toggle {
-    order: -1;
-    margin-left: 0;
-    margin-right: auto;
+  #tabs button[data-tab] {
+    order: 0;
     height: 30px;
     min-height: 30px;
     padding: 0 9px;
-    border-radius: 6px;
-    font-size: 0;
-  }
-  #tabs:has(.result-stats) .map-toggle {
-    margin-right: 8px;
+    font-size: 13px;
   }
   #tabs .result-stats {
-    order: 0;
+    order: 1;
     flex: 1 1 auto;
     min-width: 0;
     flex-wrap: nowrap;
     gap: 6px;
-    margin: 0 8px 0 0;
+    margin: 0 4px 0 6px;
     padding: 0;
     border: 0;
     font-size: 12px;
@@ -709,11 +714,14 @@
   #tabs .result-stats > span {
     white-space: nowrap;
   }
-  #tabs .result-stats button {
+  #tabs .result-stats button,
+  #tabs .map-toggle {
     height: 30px;
     min-height: 30px;
     padding: 0 9px;
     border-radius: 6px;
+  }
+  #tabs .result-stats button {
     border: 1px solid var(--line);
     background: var(--card);
     color: var(--text);
@@ -722,26 +730,20 @@
   #tabs .map-toggle::after {
     font-size: 13px;
   }
-  #tabs button[data-tab] {
-    order: 1;
-    height: 30px;
-    min-height: 30px;
-    padding: 0 9px;
-    font-size: 13px;
+  #tabs .map-toggle {
+    order: 2;
+    margin-left: auto;
+    margin-right: 0;
+    font-size: 0;
   }
-  body[data-view="result"] #map {
-    grid-column: 1;
-    grid-row: 2 / -1;
-    width: clamp(296px, calc(42vw - 4px), 344px); /* совпадает со швом на «Полях» и «Запросе» */
-    min-height: 0;
-    max-height: none;
-    margin: 0 8px 0 0;
-    overflow: auto;
+  #tabs:has(.result-stats) .map-toggle {
+    margin-left: 4px;
   }
   #resultPane > #error,
   #resultPane > #waitBox,
   #resultPane > .tab {
-    grid-column: 2;
+    order: 0;
+    grid-column: 1;
     min-width: 0;
   }
   #error {
@@ -753,9 +755,19 @@
   .tab.on {
     grid-row: 4;
   }
+  body[data-view="result"] #map {
+    order: 0;
+    grid-column: 2;
+    grid-row: 2 / -1;
+    width: clamp(296px, calc(42vw - 4px), 344px);
+    min-height: 0;
+    max-height: none;
+    margin: 0 0 0 8px;
+    overflow: auto;
+  }
 }
 
-/* На узком альбоме прячем «Время», чтобы все кнопки шеренги помещались в 1 ряд даже при открытой карте */
+/* На узком альбоме прячем «Время», чтобы вся шеренга помещалась в 1 ряд даже с картой */
 @media (pointer: coarse) and (min-width: 520px) and (max-width: 700px) and (max-height: 560px) and (orientation: landscape) {
   #tabs .result-stats > .stat-time {
     display: none;
