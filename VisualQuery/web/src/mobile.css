@@ -516,7 +516,7 @@
   }
 }
 
-/* Телефон боком: честная ширина рабочей панели, 2 колонки в .qrow и строка CSV на равных с портретом */
+/* Телефон боком: выборка ВСЕГДА справа на всех 3 вкладках; в «Результате» «Карта» слева над картой */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
   body {
     display: grid;
@@ -599,7 +599,7 @@
     color: var(--accent);
   }
 
-  /* Верхние панели 50/50 (на очень широких экранах рабочая панель не раздувается сверх 440 px) */
+  /* Верхние панели 50/50 (рабочая панель не раздувается сверх 440 px) */
   main,
   main.hide-palette {
     flex-direction: row;
@@ -662,10 +662,10 @@
     flex: 0 0 82px;
   }
 
-  /* «Результат»: вкладки и статистика над выборкой слева, кнопка «Карта» над самой картой справа */
+  /* «Результат»: слева «Карта» над картой, справа вкладки [Результат|SQL|...] над выборкой */
   body[data-view="result"] #resultPane {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto auto auto minmax(0, 1fr);
     padding: 6px;
   }
@@ -675,6 +675,19 @@
     gap: 0;
     align-items: center;
     margin: 0 0 6px;
+  }
+  #tabs .map-toggle {
+    order: -1;
+    margin-left: 0;
+    margin-right: auto;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 9px;
+    border-radius: 6px;
+    font-size: 0;
+  }
+  #tabs:has(.result-stats) .map-toggle {
+    margin-right: 10px;
   }
   #tabs button[data-tab] {
     height: 30px;
@@ -709,41 +722,32 @@
   #tabs .result-stats > span {
     white-space: nowrap;
   }
-  #tabs .result-stats button,
-  #tabs .map-toggle {
+  #tabs .result-stats button {
     height: 30px;
     min-height: 30px;
     padding: 0 9px;
     border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
   }
   #tabs .result-stats button,
   #tabs .map-toggle::after {
     font-size: 13px;
   }
-  #tabs .map-toggle {
-    font-size: 0; /* не даём 13px перебить скрытие «Карта связей» */
-  }
-  #tabs .result-stats button {
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: var(--text);
-  }
-  #tabs:has(.result-stats) .map-toggle {
-    margin-left: 4px;
-  }
   body[data-view="result"] #map {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 2 / -1;
-    width: clamp(260px, 40vw, 340px); /* свёрнутая карта скрыта, и колонка схлопывается без лишнего gap */
+    width: clamp(250px, 38vw, 330px); /* свёрнутая карта скрыта, и колонка схлопывается без лишнего gap */
     min-height: 0;
     max-height: none;
-    margin: 0 0 0 8px;
+    margin: 0 8px 0 0;
     overflow: auto;
   }
   #resultPane > #error,
   #resultPane > #waitBox,
   #resultPane > .tab {
-    grid-column: 1;
+    grid-column: 2;
     min-width: 0;
   }
   #error {
