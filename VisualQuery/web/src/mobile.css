@@ -528,11 +528,11 @@
   }
 }
 
-/* Телефон боком: честные 50/50 для работы на Полях/Запросе, а в Результате [Результат|SQL|...] Строк/Время [↗][↓][Карта] */
+/* Телефон боком: просчитанные пропорции 54/46 (работа/предпросмотр) и 60/40 (результат/карта) */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
   body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: clamp(368px, 54vw, 448px) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
   main {
@@ -553,7 +553,7 @@
     transform: translateX(-50%);
   }
 
-  /* Нижняя строка 50/50: единая высота 30 px */
+  /* Нижняя строка совпадает по оси с панелями (54vw | остаток), высота 30 px */
   header,
   #mobileNav {
     grid-row: 3;
@@ -611,7 +611,7 @@
     color: var(--accent);
   }
 
-  /* Оптимальная 50/50 ширина для работы слева (совпадает со швом нижней полосы) */
+  /* Рабочая панель 54vw (-7px зазора = ровно по шву нижней полосы), предпросмотр занимает остаток */
   main,
   main.hide-palette {
     flex-direction: row;
@@ -620,8 +620,8 @@
   }
   #fieldsPane,
   #queryPane {
-    flex: 1 1 0;
-    max-width: 480px;
+    flex: 0 0 clamp(361px, calc(54vw - 7px), 441px);
+    max-width: none;
     width: auto;
     padding: 4px 6px;
   }
@@ -638,7 +638,16 @@
     overflow: auto;
   }
 
-  /* Компактная таблица предпросмотра на 50% ширины и скрытая строка CSV */
+  /* Компактная карточка и предпросмотр, чтобы в 46vw влезал «Остаток» без обрезки */
+  .sentence {
+    margin: 0 0 6px;
+    padding: 5px 8px;
+    font-size: 12.5px;
+  }
+  .qcol {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
   body:not([data-view="result"]) #resultPane th,
   body:not([data-view="result"]) #resultPane td {
     padding: 4px 6px;
@@ -670,18 +679,18 @@
     flex: 0 0 82px;
   }
 
-  /* «Результат»: вкладки слева (0), статистика и экспорт в центре (1), кнопка «Карта» намертво справа (2) */
+  /* «Результат»: вкладки слева (0), статистика и ↗/↓ в центре (1), «Карта» намертво справа (2) */
   body[data-view="result"] #resultPane {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto minmax(0, 1fr);
-    padding: 6px;
+    padding: 4px 6px;
   }
   body[data-view="result"] #tabs {
     grid-column: 1 / -1;
     grid-row: 1;
     align-items: center;
-    margin: 0 0 6px;
+    margin: 0 0 4px;
   }
   #tabs button[data-tab] {
     order: 0;
@@ -750,7 +759,7 @@
   body[data-view="result"] #map {
     grid-column: 2;
     grid-row: 2 / -1;
-    width: clamp(296px, calc(42vw - 4px), 344px);
+    width: clamp(280px, 40vw, 330px);
     min-height: 0;
     max-height: none;
     margin: 0 0 0 8px;
