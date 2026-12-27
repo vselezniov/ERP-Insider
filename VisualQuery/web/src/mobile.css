@@ -20,7 +20,7 @@
     font-size: 14px;
   }
 
-  /* Шапка */
+  /* Шапка: [? Памятка] [Примеры ▴] [Поделиться] [Очистить] */
   header {
     flex-wrap: nowrap;
     gap: 6px;
@@ -31,19 +31,32 @@
   #presets {
     display: none;
   }
-  header #presetBtn {
-    display: block;
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   header button,
   header #presetBtn {
     min-height: 36px;
     padding: 0 10px;
     font-size: 14px;
     white-space: nowrap;
+  }
+  header #presetBtn {
+    display: block;
+    flex: 1 1 auto;
+    max-width: 180px;
+    min-width: 0;
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #shareBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    padding: 0;
+  }
+  #shareBtn .share-lbl {
+    display: none;
   }
 
   /* Единая нижняя геометрия для «Памятки» и «Примеров» */
@@ -540,7 +553,7 @@
   }
 }
 
-/* Телефон боком: единая расчётная ось --split с учётом safe-area и компактная шкала 28 / 32 px */
+/* Телефон боком: единая расчётная ось --split с учётом safe-area и кнопка «Поделиться» в нижней полосе */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
   body {
     --split: clamp(344px, 48%, 388px);
@@ -568,7 +581,7 @@
     transform: translateX(-50%);
   }
 
-  /* Нижняя строка: левая и правая группы привязаны ровно к оси --split, единая высота 32 px */
+  /* Нижняя строка: обе группы привязаны ровно к --split; «Примеры ▴» умеренно широкие, [Поделиться] иконкой */
   header,
   #mobileNav {
     grid-row: 3;
@@ -600,7 +613,13 @@
     white-space: nowrap;
   }
   header #presetBtn {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    max-width: 152px;
+    margin-right: 0;
+  }
+  #shareBtn {
+    width: 32px;
+    padding: 0;
   }
   #mobileNav button {
     padding: 0 4px;
@@ -697,7 +716,7 @@
     flex: 0 0 84px;
   }
 
-  /* «Результат»: вкладки слева (0), статистика и ↗/↓ в центре (1), «Карта» намертво справа (2) */
+  /* «Результат»: вкладки слева (0), статистика и ↓ CSV в центре (1), «Карта» намертво справа (2) */
   body[data-view="result"] #resultPane {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -785,8 +804,8 @@
   }
 }
 
-/* На узком альбоме прячем «Время», чтобы вся шеренга помещалась в 1 ряд даже с картой */
-@media (pointer: coarse) and (min-width: 520px) and (max-width: 700px) and (max-height: 560px) and (orientation: landscape) {
+/* На совсем узком альбоме прячем «Время», чтобы даже при открытой карте вся строка оставалась в 1 ряд */
+@media (pointer: coarse) and (min-width: 520px) and (max-width: 620px) and (max-height: 560px) and (orientation: landscape) {
   #tabs .result-stats > .stat-time {
     display: none;
   }

@@ -1,44 +1,104 @@
-// Автосохранение черновика (localStorage) и чистый перенос запроса по кнопке «↗ Ссылка».
+// Автосохранение черновика (localStorage) и перенос запроса по ссылке (кнопка «Поделиться» в шапке).
 // Адресная строка всегда остаётся чистой: хвост #q=... генерируется только при нажатии
 // кнопки и сразу убирается после загрузки запроса на другом устройстве.
 
 const DRAFT_KEY = "vq-draft-v1";
 const HASH_PREFIX = "#q=";
+const SVG_SHARE_NS = "http://www.w3.org/2000/svg";
+
+function buildShareIcon() {
+  const svg = document.createElementNS(SVG_SHARE_NS, "svg");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.style.verticalAlign = "-3px";
+
+  for (const [cx, cy] of [
+    ["18", "5"],
+    ["6", "12"],
+    ["18", "19"],
+  ]) {
+    const c = document.createElementNS(SVG_SHARE_NS, "circle");
+    c.setAttribute("cx", cx);
+    c.setAttribute("cy", cy);
+    c.setAttribute("r", "3");
+    svg.append(c);
+  }
+  for (const [x1, y1, x2, y2] of [
+    ["8.59", "13.51", "15.42", "17.49"],
+    ["15.41", "6.51", "8.59", "10.49"],
+  ]) {
+    const line = document.createElementNS(SVG_SHARE_NS, "line");
+    line.setAttribute("x1", x1);
+    line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2);
+    line.setAttribute("y2", y2);
+    svg.append(line);
+  }
+  return svg;
+}
 
 class QueryShareAndDraft {
   constructor(app) {
     this.app = app;
+    this.shareBtn = null;
     this._initialized = false;
     this._restoring = false;
     this._dirtyBeforeRestore = false;
+    this._copyFeedbackActive = false;
   }
 
   init() {
-    this._hookStartupAndRender();
+    this._mountHeaderButton();
+    this._hookStartup();
     this._hookChanges();
     window.addEventListener("hashchange", () => this._onHashChange());
     window.addEventListener("pagehide", () => this._saveDraft());
   }
 
+  _mountHeaderButton() {
+    const clearBtn = $("#clear");
+    if (!clearBtn || $("#shareBtn")) return;
+    this.shareBtn = h(
+      "button",
+      {
+        id: "shareBtn",
+        type: "button",
+        disabled: true,
+        title: "Скопировать ссылку на запрос",
+        "aria-label": "Скопировать ссылку на запрос",
+        onclick: () => this._shareCurrentQuery(),
+      },
+      buildShareIcon(),
+      h("span", { class: "share-lbl" }, " Ссылка"),
+    );
+    clearBtn.before(this.shareBtn);
+  }
+
+  _syncShareButton() {
+    if (!this.shareBtn || this._copyFeedbackActive) return;
+    this.shareBtn.disabled = !this.app.state.fields.length;
+  }
+
   // Перехватываем первый renderOutput после завершения async app.start() (когда meta уже загружена).
-  _hookStartupAndRender() {
+  _hookStartup() {
     const results = this.app.results;
     const origRenderOutput = results.renderOutput.bind(results);
     results.renderOutput = (result) => {
       if (!this._initialized && this.app.meta) {
         this._initialized = true;
-        if (this._tryBootRestore(origRenderOutput)) return;
+        if (this._tryBootRestore(origRenderOutput)) {
+          this._syncShareButton();
+          return;
+        }
       }
       origRenderOutput(result);
-    };
-
-    const origRenderTableInto = results.renderTableInto.bind(results);
-    results.renderTableInto = (target, result) => {
-      origRenderTableInto(target, result);
-      // Кнопка «↗ Ссылка» нужна только запросам конструктора (у ручного SQL нет result.tree).
-      if (target.id === "tab-result" && result?.tree && this.app.state.fields.length) {
-        this._attachShareButton(target);
-      }
+      this._syncShareButton();
     };
   }
 
@@ -46,6 +106,7 @@ class QueryShareAndDraft {
     const origNotify = this.app.notifyChange.bind(this.app);
     this.app.notifyChange = () => {
       origNotify();
+      this._syncShareButton();
       if (!this._initialized || this._restoring) return;
       this._dirtyBeforeRestore = true;
       this._persistDraft();
@@ -81,6 +142,7 @@ class QueryShareAndDraft {
     if (this._dirtyBeforeRestore) return;
     if (!preset) {
       onInvalid?.();
+      this._syncShareButton();
       return;
     }
     this._applyPreset(preset);
@@ -112,6 +174,7 @@ class QueryShareAndDraft {
       this.app.loadPreset(preset);
     } finally {
       this._restoring = false;
+      this._syncShareButton();
     }
   }
 
@@ -142,26 +205,8 @@ class QueryShareAndDraft {
     }
   }
 
-  // ------------------------------------------------------------ кнопка «↗ Ссылка» рядом с «↓ CSV»
-  _attachShareButton(target) {
-    const stats = target.querySelector(".result-stats");
-    const csvBtn = stats?.querySelector("button");
-    if (!stats || !csvBtn || stats.querySelector(".share-btn")) return;
-
-    const btn = h(
-      "button",
-      {
-        type: "button",
-        class: "share-btn",
-        title: "Скопировать или отправить ссылку на этот запрос",
-        onclick: () => this._shareCurrentQuery(btn),
-      },
-      "↗ Ссылка",
-    );
-    csvBtn.before(btn);
-  }
-
-  async _shareCurrentQuery(btn) {
+  async _shareCurrentQuery() {
+    if (!this.app.state.fields.length || !this.shareBtn) return;
     const compact = this._compactPayload(this.app.state.toPayload());
     const encoded = await this._encodePayload(compact);
     const url = location.origin + location.pathname + location.search + HASH_PREFIX + encoded;
@@ -177,17 +222,26 @@ class QueryShareAndDraft {
 
     try {
       await navigator.clipboard.writeText(url);
-      const orig = btn.textContent;
-      btn.textContent = "✓ Скопировано";
-      btn.disabled = true;
-      setTimeout(() => {
-        if (!btn.isConnected) return;
-        btn.textContent = orig;
-        btn.disabled = false;
-      }, 1500);
+      this._showCopyFeedback();
     } catch {
       prompt("Скопируйте ссылку на запрос:", url);
     }
+  }
+
+  _showCopyFeedback() {
+    const btn = this.shareBtn;
+    if (!btn) return;
+    this._copyFeedbackActive = true;
+    btn.classList.add("tool-done");
+    btn.disabled = true;
+    btn.textContent = isMobileView() ? "✓" : "✓ Скопировано";
+    setTimeout(() => {
+      this._copyFeedbackActive = false;
+      if (!btn.isConnected) return;
+      btn.classList.remove("tool-done");
+      btn.replaceChildren(buildShareIcon(), h("span", { class: "share-lbl" }, " Ссылка"));
+      this._syncShareButton();
+    }, 1500);
   }
 
   // ------------------------------------------------------------ очистка пустых полей и конвертация в loadPreset
