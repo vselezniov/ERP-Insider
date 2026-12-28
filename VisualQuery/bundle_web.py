@@ -44,11 +44,11 @@ def debug_page() -> str:
 
 
 def bundle() -> Path:
-    """Собрать index.html + styles.css + отсортированные 01..12_*.js в один файл."""
+    """Собрать index.html + стили + все *.js из web/src по порядку номеров в один файл."""
     html = (SRC_DIR / "index.html").read_text(encoding="utf-8")
     css = _styles()
 
-    # Файлы пронумерованы (01_..12_), поэтому sorted() гарантирует строгий порядок
+    # Файлы пронумерованы (00_, 01_, ...), поэтому sorted() гарантирует строгий порядок
     # их выполнения в браузере. Метки «// --- имя ---» помогают при отладке в DevTools.
     js_parts = [
         f"// --- {path.name} ---\n" + path.read_text(encoding="utf-8")
