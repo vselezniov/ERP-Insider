@@ -92,16 +92,6 @@ main {
   max-height: calc(100vh - 20px);
   overflow-y: auto;
 }
-@media (max-width: 1050px) {
-  main {
-    grid-template-columns: 1fr;
-  }
-  .pin {
-    position: static;
-    max-height: none;
-    overflow: visible;
-  }
-}
 section,
 aside {
   background: var(--card);
@@ -810,9 +800,45 @@ header button.active {
   border-color: var(--accent);
   color: var(--accent);
 }
-@media (max-width: 1050px) {
+
+/*
+  Средний экран (планшет, узкое окно): три колонки не помещаются.
+  Выборка сверху во всю ширину и всегда на виду, под ней таблицы (слева) и запрос.
+  Условие в точности дополняет мобильное из mobile.css: всё, что шире 720px,
+  кроме низкого сенсорного экрана (телефон боком). Согласованность порогов
+  проверяет check_breakpoints.py.
+*/
+@media (min-width: 721px) and (max-width: 1050px) and (min-height: 561px),
+  (min-width: 721px) and (max-width: 1050px) and (pointer: fine) {
+  main,
   main.hide-palette {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(250px, 1fr) minmax(0, 1.5fr);
+    grid-template-areas:
+      "result result"
+      "fields query";
+  }
+  #fieldsPane {
+    grid-area: fields;
+  }
+  #queryPane {
+    grid-area: query;
+  }
+  main.hide-palette > #queryPane {
+    grid-column: 1 / -1;
+  }
+  #resultPane {
+    grid-area: result;
+    z-index: 5; /* карточки запроса прокручиваются под выборкой */
+    max-height: 55vh;
+  }
+  #map {
+    max-height: 22vh;
+    overflow: auto;
+  }
+  #fieldsPane.pin {
+    position: static;
+    max-height: none;
+    overflow: visible;
   }
 }
 

@@ -417,6 +417,14 @@
     font-size: 13px;
     line-height: 1.35;
   }
+  /* Длинные названия переносятся, чтобы числовые столбцы оставались на экране */
+  #tab-result td:not(.num) {
+    white-space: normal;
+    min-width: 72px;
+  }
+  .result-stats button {
+    white-space: nowrap;
+  }
   .result-stats {
     gap: 8px;
     margin-top: 6px;
@@ -857,11 +865,59 @@
 
 /* На совсем узком альбоме прячем «Время» и возвращаем круглое скругление единственной плашке «Строк» */
 @media (pointer: coarse) and (min-width: 520px) and (max-width: 700px) and (max-height: 560px) and (orientation: landscape) {
-  body[data-view="result"] #tab-result .result-stats > .stat-time {
+  body[data-view="result"] #tab-result .result-stats > span.stat-time:not(.spacer) {
     display: none;
   }
   body[data-view="result"] #tab-result .result-stats:has(.stat-time) > span:first-child {
     padding: 0 10px;
     border-radius: 6px;
+  }
+}
+
+/* Самые узкие телефоны (320-360px): подписи целиком и в одну строку */
+@media (max-width: 360px) {
+  header {
+    gap: 4px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  header button,
+  header #presetBtn {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  #mobileNav button {
+    padding: 0 2px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+/* Короткий телефон боком: сжимаем нижние кнопки и карту, чтобы ничего не наезжало */
+@media (pointer: coarse) and (min-width: 520px) and (max-width: 640px) and (max-height: 560px) and (orientation: landscape) {
+  header {
+    gap: 2px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  header button,
+  header #presetBtn {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  body[data-view="result"] #map.is-open {
+    width: 220px;
+  }
+  #tab-result th,
+  #tab-result td {
+    padding: 4px 4px;
+    font-size: 12px;
+  }
+  #tab-result td:not(.num) {
+    min-width: 0;
+  }
+  #resultPane {
+    padding-left: 4px;
+    padding-right: 4px;
   }
 }
