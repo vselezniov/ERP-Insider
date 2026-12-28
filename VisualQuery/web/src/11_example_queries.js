@@ -125,6 +125,8 @@ class QueryBuilderApp {
     this.state = new QueryState();
     this.api = new ApiClient();
     this.meta = null;
+    this._events = new EventTarget();
+    this._pendingExternalLoad = false;
 
     this.palette = new TablePalette(this);
     this.columns = new ColumnGrid(this);
@@ -136,13 +138,24 @@ class QueryBuilderApp {
     this._runTimer = null;
   }
 
+  on(name, handler) {
+    this._events.addEventListener(name, handler);
+  }
+
+  _emit(name, detail) {
+    this._events.dispatchEvent(new CustomEvent(name, { detail }));
+  }
+
   async start() {
     this.results.renderTabs(); // вкладки не зависят от /api/meta — рисуем их сразу
     try {
       this.meta = await this.api.loadMeta();
       this._bindHeaderAndZoneControls();
-      this.renderAll();
-      this.results.renderOutput(null);
+      this._emit("ready");
+      if (!this.state.fields.length && !this._pendingExternalLoad) {
+        this.renderAll();
+        this.results.renderOutput(null);
+      }
     } catch (err) {
       console.error("Ошибка инициализации конструктора:", err);
       this.results.showError("Не удалось загрузить конструктор: " + (err && err.message ? err.message : err));
@@ -219,6 +232,7 @@ class QueryBuilderApp {
   // Пауза 180 мс не даёт отправлять запрос в базу на каждую нажатую букву (debounce).
   notifyChange() {
     this.sentence.render();
+    this._emit("change");
     clearTimeout(this._runTimer);
     this._runTimer = setTimeout(() => this.runNow(), 180);
   }
@@ -313,8 +327,8 @@ class QueryBuilderApp {
 
     const toggleHelp = (show) => {
       const box = $("#helpBox");
-      const open = show ?? box.style.display !== "block";
-      box.style.display = open ? "block" : "none";
+      const open = show ?? !box.classList.contains("is-open");
+      box.classList.toggle("is-open", open);
       $("#helpBtn").classList.toggle("active", open);
     };
     $("#helpBtn").onclick = () => toggleHelp();

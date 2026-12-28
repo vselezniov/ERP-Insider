@@ -21,7 +21,16 @@ class ColumnGrid {
       const cards = state.visualCards();
 
       if (!cards.length) {
-        box.append(h("p", { class: "hint" }, "Отметьте «✓» у колонок слева — каждая станет столбцом запроса."));
+        box.append(
+          h(
+            "p",
+            { class: "hint" },
+            "Отметьте «✓» у колонок ",
+            h("span", { class: "desk-only" }, "слева"),
+            h("span", { class: "mob-only" }, "во вкладке «Поля»"),
+            " — каждая станет столбцом запроса.",
+          ),
+        );
         return;
       }
 
@@ -70,11 +79,16 @@ class ColumnGrid {
 
     const hintEl = $("#dimsHint");
     if (hasFields && !hasMeasures) {
-      hintEl.textContent = "Чтобы посчитать итоги по группам, добавьте показатель кнопкой «Σ» или «#» слева.";
-      hintEl.style.display = "block";
+      hintEl.replaceChildren(
+        "Чтобы посчитать итоги по группам, добавьте показатель кнопкой «Σ» или «#» ",
+        h("span", { class: "desk-only" }, "слева"),
+        h("span", { class: "mob-only" }, "во вкладке «Поля»"),
+        ".",
+      );
+      hintEl.classList.remove("is-hidden");
     } else {
-      hintEl.textContent = "";
-      hintEl.style.display = "none";
+      hintEl.replaceChildren();
+      hintEl.classList.add("is-hidden");
     }
 
     $("#addCompBtn").style.display = aggregates.length >= 2 ? "inline-block" : "none";

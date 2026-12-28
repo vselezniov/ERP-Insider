@@ -31,17 +31,20 @@
       </div>
       <ol class="help-list">
         <li>
-          <b>Колонки слева:</b> <b>✓</b> добавляет поле в строки (или в группировку, если есть итоги);
+          <b><span class="desk-only">Колонки слева</span><span class="mob-only">Во вкладке «Поля»</span>:</b>
+          <b>✓</b> добавляет поле в строки (или в группировку, если есть итоги);
           <b>Σ / #</b> добавляет столбец-итог; <b>⊳</b> добавляет фильтр.
         </li>
         <li>
-          <b>Столбцы в центре:</b> зелёный край — строки и группировка, синий — итоги, фиолетовый —
-          вычисляемые формулы. В готовых примерах карточки свёрнуты в краткое описание; клик по карточке
+          <b><span class="desk-only">Столбцы в центре</span><span class="mob-only">Во вкладке «Запрос»</span>:</b>
+          зелёный край — строки и группировка, синий — итоги, фиолетовый — вычисляемые формулы.
+          В готовых примерах карточки свёрнуты в краткое описание;
+          <span class="desk-only">клик по карточке</span><span class="mob-only">нажатие на карточку</span>
           раскрывает настройки.
         </li>
         <li>
           <b>Точность и свой SQL:</b> показатели из разных таблиц считаются раздельными подзапросами без
-          двойного счёта. Во вкладке <b>SQL</b> можно написать и выполнить собственный <code>SELECT</code>.
+          двойного счёта. Во вкладке <b class="mob-only">Результат → </b><b>SQL</b> можно написать и выполнить собственный <code>SELECT</code>.
         </li>
       </ol>
     </div>
@@ -64,7 +67,7 @@
             </label>
           </div>
           <div id="gridBox"></div>
-          <p id="dimsHint" class="hint"></p>
+          <p id="dimsHint" class="hint is-hidden"></p>
           <button id="addCompBtn" style="display: none; margin-top: 4px">
             ＋ Вычисляемый столбец (А − Б)
           </button>
@@ -85,7 +88,9 @@
 
       <section class="pin" id="resultPane">
         <div id="map"></div>
-        <nav id="tabs"></nav>
+        <div id="resultHead">
+          <nav id="tabs"></nav>
+        </div>
         <div id="error" class="error"></div>
         <div id="waitBox" class="wait"></div>
         <div id="tab-result" class="tab on"></div>

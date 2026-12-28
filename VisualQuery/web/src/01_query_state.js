@@ -1,14 +1,10 @@
 // Фундамент интерфейса:
 //   1. h() / makeSelect()  — короткие помощники для создания DOM без фреймворков.
-//   2. isMobileView()      — единый определитель мобильного экрана для всех модулей.
-//   3. SchemaMeta          — удобная обёртка над /api/meta и графом связей таблиц.
-//   4. QueryField          — один столбец запроса (данные SQL и флаги UI разделены).
-//   5. QueryState          — единый хозяин состояния экрана; умеет превращаться в JSON для сервера.
+//   2. SchemaMeta          — удобная обёртка над /api/meta и графом связей таблиц.
+//   3. QueryField          — один столбец запроса (данные SQL и флаги UI разделены).
+//   4. QueryState          — единый хозяин состояния экрана; умеет превращаться в JSON для сервера.
 
 const $ = (selector) => document.querySelector(selector);
-const MOBILE_QUERY = "(max-width: 720px), (pointer: coarse) and (max-height: 560px)";
-const MOBILE_MEDIA = window.matchMedia(MOBILE_QUERY);
-const isMobileView = () => MOBILE_MEDIA.matches;
 
 // h("button", { class: "x", onclick: fn }, "Текст") — короткая замена document.createElement.
 function h(tag, props = {}, ...kids) {

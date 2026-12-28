@@ -19,6 +19,12 @@
     overflow: hidden;
     font-size: 14px;
   }
+  .desk-only {
+    display: none;
+  }
+  .mob-only {
+    display: inline;
+  }
 
   /* Шапка: [? Памятка] [Примеры ▴] [Поделиться] [Очистить] */
   header {
@@ -294,16 +300,16 @@
     flex: 1;
     max-height: none;
   }
-  body:not([data-view="result"]) #map,
-  body:not([data-view="result"]) #tabs {
-    display: none !important; /* #map включается инлайновым стилем */
+  body:not([data-view="result"]) #map.is-open,
+  body:not([data-view="result"]) #resultHead {
+    display: none;
   }
   /* В предпросмотре над «Полями/Запросом» всегда показываем таблицу, не сбрасывая выбранную подвкладку */
   body:not([data-view="result"]) .tab {
-    display: none !important;
+    display: none;
   }
   body:not([data-view="result"]) #tab-result {
-    display: flex !important;
+    display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
@@ -326,11 +332,18 @@
   #map .node text {
     font-size: 11px;
   }
-  #tabs {
+  #resultHead {
     flex: none;
     flex-wrap: nowrap;
-    gap: 0;
+    gap: 6px;
     margin: 0 0 6px;
+    align-items: center;
+  }
+  #tabs {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -338,7 +351,8 @@
   #tabs::-webkit-scrollbar {
     display: none;
   }
-  #tabs button {
+  #tabs button,
+  #mapToggleBtn {
     flex: none;
     height: 32px;
     min-height: 32px;
@@ -358,20 +372,11 @@
   #tabs button[data-tab="notes"] {
     border-radius: 0 6px 6px 0;
   }
-  #tabs .map-toggle {
+  #mapToggleBtn {
     margin-left: auto;
     min-width: 56px;
     justify-content: center;
-    gap: 0;
     font-weight: 500;
-    font-size: 0; /* длинную подпись заменяет короткая */
-  }
-  #tabs .map-count {
-    display: none; /* иначе кнопка «Карта» не влезает в ряд */
-  }
-  #tabs .map-toggle::after {
-    content: "Карта";
-    font-size: 13px;
   }
 
   #error,
@@ -417,6 +422,7 @@
     margin-top: 6px;
     padding: 4px 2px 0;
     font-size: 12px;
+    font-variant-numeric: tabular-nums;
   }
   .result-stats .stat-time::before {
     content: "·";
@@ -464,18 +470,18 @@
     flex-basis: 100%;
     font-size: 12px;
   }
+  #rawResult {
+    flex: 1 1 auto;
+    min-height: 120px;
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+  }
   #rawResult:empty {
     display: none;
   }
   #tab-sql:has(#rawResult:not(:empty)) textarea#sqlEdit {
     flex: 0 0 128px;
-  }
-  #rawResult {
-    flex: 1 1 auto;
-    min-height: 120px;
-    margin-top: 0 !important;
-    display: flex;
-    flex-direction: column;
   }
   #rawResult .scroll {
     flex: 0 1 auto;
@@ -556,10 +562,12 @@
   }
 }
 
-/* Телефон боком: единая ось --split, плашка статистики 32px в стиле кнопок и 0px люфта */
+/* Телефон боком: единая ось --split, чистый CSS Grid в «Результате» без переноса DOM-узлов */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
   body {
     --split: clamp(344px, 48%, 388px);
+    --edge: 8px;
+    --gap: 8px;
     display: grid;
     grid-template-columns: var(--split) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -584,7 +592,7 @@
     transform: translateX(-50%);
   }
 
-  /* Нижняя строка: все 3 текстовые кнопки делят зазор равномерно, без раздувания «Примеров» */
+  /* Нижняя строка: все 3 текстовые кнопки делят зазор равномерно, #shareBtn квадратная */
   header,
   #mobileNav {
     grid-row: 3;
@@ -653,16 +661,16 @@
     color: var(--accent);
   }
 
-  /* Панели делятся строго по оси --split */
+  /* Панели делятся строго по оси --split (центр зазора совпадает со швом нижнего бара) */
   main,
   main.hide-palette {
     flex-direction: row;
-    gap: 8px;
-    padding: 4px 8px;
+    gap: var(--gap);
+    padding: 4px var(--edge);
   }
   #fieldsPane,
   #queryPane {
-    flex: 0 0 calc(var(--split) - 12px);
+    flex: 0 0 calc(var(--split) - var(--edge) - var(--gap) / 2);
     max-width: none;
     width: auto;
     padding: 6px 8px;
@@ -720,42 +728,41 @@
     flex: 0 0 84px;
   }
 
-  /* «Результат»: вкладки | плашка статистики 32px | ↓ CSV | ... | Карта */
+  /* «Результат»: чистая 3-колоночная сетка с display: contents без переноса DOM */
   body[data-view="result"] #resultPane {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto minmax(0, 1fr);
+    align-items: start;
     padding: 6px 8px;
   }
+  body[data-view="result"] #resultHead,
+  body[data-view="result"] #tab-result.on {
+    display: contents;
+  }
   body[data-view="result"] #tabs {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 1;
-    align-items: center;
+    align-self: center;
     margin: 0 0 6px;
   }
-  #tabs button[data-tab] {
-    order: 0;
-    height: 32px;
-    min-height: 32px;
-    padding: 0 8px;
-    font-size: 13px;
-  }
-  #tabs .result-stats {
-    order: 1;
-    flex: 0 1 auto;
-    min-width: 0;
+  body[data-view="result"] #tab-result.on > .result-stats {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
     flex-wrap: nowrap;
     gap: 0;
-    margin: 0 8px 0 12px;
+    margin: 0 8px 6px 12px;
     padding: 0;
     border: 0;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
-  #tabs .result-stats .spacer {
+  body[data-view="result"] #tab-result .result-stats .spacer {
     display: none;
   }
-  #tabs .result-stats > span:not(.spacer) {
+  body[data-view="result"] #tab-result .result-stats > span:not(.spacer) {
     display: inline-flex;
     align-items: center;
     gap: 3px;
@@ -764,67 +771,82 @@
     color: var(--muted);
     white-space: nowrap;
   }
-  #tabs .result-stats > span:first-child {
+  body[data-view="result"] #tab-result .result-stats > span:first-child {
     padding: 0 10px;
     border-radius: 6px;
   }
-  #tabs .result-stats:has(.stat-time) > span:first-child {
+  body[data-view="result"] #tab-result .result-stats:has(.stat-time) > span:first-child {
     padding-right: 0;
     border-radius: 6px 0 0 6px;
   }
-  #tabs .result-stats > .stat-time {
+  body[data-view="result"] #tab-result .result-stats > .stat-time {
     padding: 0 10px 0 8px;
     border-radius: 0 6px 6px 0;
   }
-  #tabs .result-stats .stat-time::before {
+  body[data-view="result"] #tab-result .result-stats .stat-time::before {
     content: "·";
     margin-right: 5px;
     color: var(--muted);
   }
-  #tabs .result-stats button,
-  #tabs .map-toggle {
+  body[data-view="result"] #tab-result .result-stats button {
     height: 32px;
     min-height: 32px;
-    padding: 0 8px;
-    border-radius: 6px;
-  }
-  #tabs .result-stats button {
     margin-left: 8px;
+    padding: 0 8px;
     border: 1px solid var(--line);
+    border-radius: 6px;
     background: var(--card);
     color: var(--text);
-  }
-  #tabs .result-stats button,
-  #tabs .map-toggle::after {
     font-size: 13px;
   }
-  #tabs .map-toggle {
-    order: 2;
-    flex: none;
-    min-width: 56px;
-    justify-content: center;
-    margin-left: auto;
-    font-weight: 500;
-    font-size: 0;
+  body[data-view="result"] #mapToggleBtn {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+    margin: 0 0 6px auto;
   }
-  #resultPane > #error,
-  #resultPane > #waitBox,
-  #resultPane > .tab {
-    grid-column: 1;
+
+  body[data-view="result"] #resultPane > #error,
+  body[data-view="result"] #resultPane > #waitBox,
+  body[data-view="result"] #resultPane > .tab.on,
+  body[data-view="result"] #tab-result.on > .scroll,
+  body[data-view="result"] #tab-result.on > .empty-cta,
+  body[data-view="result"] #tab-result.on > p.hint {
+    grid-column: 1 / -1;
     min-width: 0;
   }
-  #error {
+  body[data-view="result"] #resultPane:has(#map.is-open) > #error,
+  body[data-view="result"] #resultPane:has(#map.is-open) > #waitBox,
+  body[data-view="result"] #resultPane:has(#map.is-open) > .tab.on,
+  body[data-view="result"] #resultPane:has(#map.is-open) #tab-result.on > .scroll,
+  body[data-view="result"] #resultPane:has(#map.is-open) #tab-result.on > .empty-cta,
+  body[data-view="result"] #resultPane:has(#map.is-open) #tab-result.on > p.hint {
+    grid-column: 1 / 3;
+  }
+  body[data-view="result"] #resultPane > #error {
     grid-row: 2;
   }
-  #waitBox {
+  body[data-view="result"] #resultPane > #waitBox {
     grid-row: 3;
   }
-  .tab.on {
+  body[data-view="result"] #resultPane > .tab.on,
+  body[data-view="result"] #tab-result.on > .scroll,
+  body[data-view="result"] #tab-result.on > .empty-cta,
+  body[data-view="result"] #tab-result.on > p.hint {
     grid-row: 4;
   }
-  body[data-view="result"] #map {
-    grid-column: 2;
+  body[data-view="result"] #resultPane > .tab.on {
+    align-self: stretch;
+  }
+  body[data-view="result"] #tab-result.on > .scroll {
+    align-self: start;
+    max-height: 100%;
+  }
+  body[data-view="result"] #map.is-open {
+    grid-column: 3;
     grid-row: 2 / -1;
+    align-self: stretch;
     width: clamp(280px, 38vw, 328px);
     min-height: 0;
     max-height: none;
@@ -835,10 +857,10 @@
 
 /* На совсем узком альбоме прячем «Время» и возвращаем круглое скругление единственной плашке «Строк» */
 @media (pointer: coarse) and (min-width: 520px) and (max-width: 700px) and (max-height: 560px) and (orientation: landscape) {
-  #tabs .result-stats > .stat-time {
+  body[data-view="result"] #tab-result .result-stats > .stat-time {
     display: none;
   }
-  #tabs .result-stats:has(.stat-time) > span:first-child {
+  body[data-view="result"] #tab-result .result-stats:has(.stat-time) > span:first-child {
     padding: 0 10px;
     border-radius: 6px;
   }

@@ -1,6 +1,6 @@
 // Автосохранение черновика (localStorage) и перенос запроса по ссылке (кнопка «Поделиться» в шапке).
-// Адресная строка всегда остаётся чистой: хвост #q=... генерируется только при нажатии
-// кнопки и сразу убирается после загрузки запроса на другом устройстве.
+// Подписывается на явные события app.on("ready" / "change") без перехвата чужих методов.
+// Адресная строка всегда остаётся чистой: #q=... убирается сразу после загрузки.
 
 const DRAFT_KEY = "vq-draft-v1";
 const HASH_PREFIX = "#q=";
@@ -47,7 +47,7 @@ class QueryShareAndDraft {
   constructor(app) {
     this.app = app;
     this.shareBtn = null;
-    this._initialized = false;
+    this._ready = false;
     this._restoring = false;
     this._dirtyBeforeRestore = false;
     this._copyFeedbackActive = false;
@@ -55,8 +55,9 @@ class QueryShareAndDraft {
 
   init() {
     this._mountHeaderButton();
-    this._hookStartup();
-    this._hookChanges();
+    this.app.on("ready", () => this._onAppReady());
+    this.app.on("change", () => this._onStateChange());
+    $("#tables")?.addEventListener("toggle", () => this._saveDraft(), true);
     window.addEventListener("hashchange", () => this._onHashChange());
     window.addEventListener("pagehide", () => this._saveDraft());
   }
@@ -85,49 +86,33 @@ class QueryShareAndDraft {
     this.shareBtn.disabled = !this.app.state.fields.length;
   }
 
-  // Перехватываем первый renderOutput после завершения async app.start() (когда meta уже загружена).
-  _hookStartup() {
-    const results = this.app.results;
-    const origRenderOutput = results.renderOutput.bind(results);
-    results.renderOutput = (result) => {
-      if (!this._initialized && this.app.meta) {
-        this._initialized = true;
-        if (this._tryBootRestore(origRenderOutput)) {
-          this._syncShareButton();
-          return;
-        }
-      }
-      origRenderOutput(result);
-      this._syncShareButton();
-    };
-  }
-
-  _hookChanges() {
-    const origNotify = this.app.notifyChange.bind(this.app);
-    this.app.notifyChange = () => {
-      origNotify();
-      this._syncShareButton();
-      if (!this._initialized || this._restoring) return;
-      this._dirtyBeforeRestore = true;
-      this._persistDraft();
-    };
-    $("#tables")?.addEventListener("toggle", () => this._saveDraft(), true);
-  }
-
-  _tryBootRestore(fallbackRenderOutput) {
+  _onAppReady() {
+    this._ready = true;
     const hash = location.hash;
     if (hash.startsWith(HASH_PREFIX)) {
       this._dirtyBeforeRestore = false;
+      this.app._pendingExternalLoad = true;
       this._restoreFromHash(hash, () => {
-        if (!this._restoreFromStorage()) fallbackRenderOutput(null);
+        if (!this._restoreFromStorage()) {
+          this.app.renderAll();
+          this.app.results.renderOutput(null);
+        }
       });
-      return true;
+      return;
     }
-    return this._restoreFromStorage();
+    this._restoreFromStorage();
+    this._syncShareButton();
+  }
+
+  _onStateChange() {
+    this._syncShareButton();
+    if (!this._ready || this._restoring) return;
+    this._dirtyBeforeRestore = true;
+    this._persistDraft();
   }
 
   _onHashChange() {
-    if (!this._initialized || !this.app.meta) return;
+    if (!this._ready || !this.app.meta) return;
     if (!location.hash.startsWith(HASH_PREFIX)) return;
     this._dirtyBeforeRestore = false;
     this._restoreFromHash(location.hash);
@@ -136,6 +121,7 @@ class QueryShareAndDraft {
   async _restoreFromHash(hash, onInvalid) {
     const token = hash.slice(HASH_PREFIX.length);
     const raw = await this._decodePayload(token);
+    this.app._pendingExternalLoad = false;
     const preset = raw ? this._payloadToPreset(raw) : null;
     this._stripUrlHash();
 
@@ -189,7 +175,7 @@ class QueryShareAndDraft {
   }
 
   _saveDraft() {
-    if (!this._initialized || !this.app.state.fields.length) return;
+    if (!this._ready || !this.app.state.fields.length) return;
     try {
       const compact = this._compactPayload(this.app.state.toPayload());
       localStorage.setItem(

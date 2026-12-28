@@ -59,6 +59,11 @@ body {
     -apple-system,
     sans-serif;
 }
+.mob-only,
+.is-hidden {
+  display: none;
+}
+
 /* Каркас: шапка и три колонки */
 header {
   display: flex;
@@ -316,13 +321,27 @@ summary small {
   margin: 0 0 8px;
   display: none;
 }
+.error.is-open,
+.wait.is-open {
+  display: block;
+}
 /* Вкладки результата */
+#resultHead {
+  display: flex;
+  gap: 5px;
+  margin: 0 0 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
 nav {
   display: flex;
   gap: 5px;
   margin: 0 0 8px;
   flex-wrap: wrap;
   align-items: center;
+}
+#tabs {
+  margin: 0;
 }
 nav button.on {
   background: var(--accent);
@@ -389,9 +408,11 @@ textarea#sqlEdit {
   border-radius: 6px;
   resize: vertical;
 }
+#rawResult {
+  margin-top: 8px;
+}
 
 /* Карта связей и её тумблер в полосе вкладок */
-/* Схема связей */
 #map {
   width: 100%;
   display: none;
@@ -400,6 +421,9 @@ textarea#sqlEdit {
   padding: 8px 10px;
   margin-bottom: 10px;
   background: var(--bg);
+}
+#map.is-open {
+  display: block;
 }
 #map svg {
   display: block;
@@ -512,6 +536,9 @@ ul.notes {
   padding: 10px 14px;
   margin: 10px 12px 0;
   display: none;
+}
+#helpBox.is-open {
+  display: block;
 }
 .help-head {
   display: flex;
