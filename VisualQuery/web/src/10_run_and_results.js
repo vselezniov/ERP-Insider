@@ -145,6 +145,18 @@ class ResultView {
     return h("td", {}, val);
   }
 
+  // Пояснение к кнопке «Копировать с ?», оформленное как комментарий SQL.
+  // Обе записи лежат в разметке, нужную выбирает CSS: боком на телефоне краткую.
+  _paramsNote(params) {
+    const values = JSON.stringify(params);
+    return h(
+      "div",
+      { class: "sql-note" },
+      h("span", { class: "note-full" }, `-- «Копировать с ?»: вместо значений ?\n-- значения по порядку: ${values}`),
+      h("span", { class: "note-short" }, `-- ? = ${values}`),
+    );
+  }
+
   _renderSqlTab(sqlTab, result, prevSql) {
     const sqlEditor = h("textarea", {
       id: "sqlEdit",
@@ -179,15 +191,7 @@ class ResultView {
             "Копировать с ?",
           )
         : "",
-      result && result.params?.length
-        ? h(
-            "span",
-            { class: "hint", style: "margin:0" },
-            h("span", { class: "desk-only" }, "Параметры для «?»: "),
-            h("span", { class: "mob-only" }, "? = "),
-            JSON.stringify(result.params),
-          )
-        : "",
+      result && result.params?.length ? this._paramsNote(result.params) : "",
     );
 
     sqlTab.append(

@@ -1030,3 +1030,15 @@ header button.active {
   color: var(--ok);
   font-weight: 700;
 }
+
+/* Пояснение под SQL: выглядит как комментарий в коде, а не как часть управления */
+.sql-note {
+  flex-basis: 100%;
+  font: italic 12px/1.4 ui-monospace, Consolas, monospace;
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.note-short {
+  display: none;
+}
