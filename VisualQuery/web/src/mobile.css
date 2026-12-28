@@ -360,7 +360,10 @@
   }
   #tabs .map-toggle {
     margin-left: auto;
+    min-width: 56px;
+    justify-content: center;
     gap: 0;
+    font-weight: 500;
     font-size: 0; /* длинную подпись заменяет короткая */
   }
   #tabs .map-count {
@@ -553,7 +556,7 @@
   }
 }
 
-/* Телефон боком: единая ось --split, равномерные кнопки в правой группе и отделение «Карта» от «↓ CSV» */
+/* Телефон боком: единая ось --split, жёсткая фиксация #tabs без люфта при открытии/закрытии Карты */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
   body {
     --split: clamp(344px, 48%, 388px);
@@ -717,29 +720,18 @@
     flex: 0 0 84px;
   }
 
-  /* «Результат»: «Строк / Время / ↓ CSV» привязаны к группе таблицы, а «Карта» всегда одна у правого края */
+  /* «Результат»: единое фиксированное положение .result-stats (0px люфта) и жёсткая ширина кнопки Карта */
   body[data-view="result"] #resultPane {
-    --map-w: clamp(280px, 38vw, 328px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto minmax(0, 1fr);
     padding: 6px 8px;
   }
   body[data-view="result"] #tabs {
-    position: relative;
     grid-column: 1 / -1;
     grid-row: 1;
     align-items: center;
     margin: 0 0 6px;
-  }
-  body[data-view="result"]:has(#map[style*="block"]) #tabs {
-    overflow: visible;
-    padding-right: calc(var(--map-w) + 8px); /* «↓ CSV» встаёт ровно по правому краю таблицы */
-  }
-  body[data-view="result"]:has(#map[style*="block"]) #tabs .map-toggle {
-    position: absolute;
-    right: 0;
-    top: 0;
   }
   #tabs button[data-tab] {
     order: 0;
@@ -754,24 +746,13 @@
     min-width: 0;
     flex-wrap: nowrap;
     gap: 8px;
-    margin: 0 8px 0 12px;
+    margin: 0 8px 0 16px;
     padding: 0;
     border: 0;
     font-size: 12px;
   }
   #tabs .result-stats .spacer {
     display: none;
-  }
-  body[data-view="result"]:has(#map[style*="block"]) #tabs .result-stats {
-    flex: 1 1 auto;
-    margin: 0 0 0 8px;
-  }
-  body[data-view="result"]:has(#map[style*="block"]) #tabs .result-stats::before {
-    content: "";
-    flex: 1;
-  }
-  body[data-view="result"]:has(#map[style*="block"]) #tabs .result-stats .spacer {
-    display: inline;
   }
   #tabs .result-stats > span {
     white-space: nowrap;
@@ -794,7 +775,11 @@
   }
   #tabs .map-toggle {
     order: 2;
+    flex: none;
+    min-width: 56px;
+    justify-content: center;
     margin-left: auto;
+    font-weight: 500;
     font-size: 0;
   }
   #resultPane > #error,
@@ -815,7 +800,7 @@
   body[data-view="result"] #map {
     grid-column: 2;
     grid-row: 2 / -1;
-    width: var(--map-w);
+    width: clamp(280px, 38vw, 328px);
     min-height: 0;
     max-height: none;
     margin: 0 0 0 8px;
@@ -823,9 +808,9 @@
   }
 }
 
-/* Когда карта в альбоме открыта и экран неширокий (<= 780 px), прячем «Время», чтобы «Строк» и «↓ CSV» свободно умещались над таблицей */
-@media (pointer: coarse) and (min-width: 520px) and (max-width: 780px) and (max-height: 560px) and (orientation: landscape) {
-  body[data-view="result"]:has(#map[style*="block"]) #tabs .result-stats > .stat-time {
+/* На совсем узком альбоме прячем «Время» всегда (не только при открытой карте), чтобы ничего не прыгало */
+@media (pointer: coarse) and (min-width: 520px) and (max-width: 700px) and (max-height: 560px) and (orientation: landscape) {
+  #tabs .result-stats > .stat-time {
     display: none;
   }
 }
