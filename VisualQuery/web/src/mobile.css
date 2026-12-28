@@ -1,0 +1,923 @@
+/*
+  Мобильный фронтенд. Разметка и логика те же, что на десктопе: здесь только
+  другая расстановка трёх колонок. Идея: выборка всегда на виду сверху,
+  а под ней панель «Поля» или «Запрос» (тап по полю сразу виден в таблице).
+  Режим хранится в <body data-view="fields|query|result">, его меняет
+  13_mobile_layout.js. Единая сетка: кнопки 28/32/36/40px, шрифты 12/13/14/16px.
+*/
+#mobileNav,
+#presetBtn {
+  display: none;
+}
+
+@media (max-width: 720px), (pointer: coarse) and (max-height: 560px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh; /* учитывает выезжающую адресную строку браузера */
+    overflow: hidden;
+    font-size: 14px;
+  }
+  .desk-only {
+    display: none;
+  }
+  .mob-only {
+    display: inline;
+  }
+
+  /* Шапка: [? Памятка] [Примеры ▴] [Поделиться] [Очистить] */
+  header {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+  }
+  header h1,
+  #paletteBtn,
+  #presets {
+    display: none;
+  }
+  header button,
+  header #presetBtn {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  header #presetBtn {
+    display: block;
+    flex: 1 1 auto;
+    max-width: 180px;
+    min-width: 0;
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #shareBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    padding: 0;
+  }
+  #shareBtn .share-lbl {
+    display: none;
+  }
+
+  /* Единая нижняя геометрия для «Памятки» и «Примеров» */
+  #helpBox,
+  #presetSheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 75dvh;
+    overflow: auto;
+    margin: auto 0 0;
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 2px solid var(--accent);
+    border-radius: 16px 16px 0 0;
+    background: var(--card);
+    color: var(--text);
+  }
+  #helpBox {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 55%);
+  }
+  #presetSheet::backdrop {
+    background: rgb(0 0 0 / 55%);
+  }
+  #helpBox .help-head,
+  #presetSheet .sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    margin-bottom: 4px;
+    background: var(--card);
+    font-size: 14px;
+  }
+  #helpBox .help-close,
+  #presetSheet .sheet-head button {
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  /* Поля ввода от 16px, иначе iOS увеличивает страницу при фокусе */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  #search {
+    min-height: 36px;
+    margin-bottom: 6px;
+    padding: 4px 10px;
+  }
+  #search::placeholder {
+    font-size: 14px;
+  }
+
+  /* Единая шкала высот кнопок: 28 / 32 / 36 / 40 px */
+  button,
+  select,
+  input:not([type="checkbox"]) {
+    min-height: 36px;
+  }
+  .gc-tools button,
+  .pill-add,
+  .pill-toggle,
+  .result-stats button {
+    height: 28px;
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .gc-tools {
+    gap: 2px;
+    margin-left: auto;
+  }
+  .gc-tools button {
+    width: 28px;
+    min-width: 28px;
+    padding: 0;
+  }
+  .signbtn,
+  .expr-help-btn {
+    min-height: 36px;
+    min-width: 36px;
+  }
+  .signbtn {
+    font-size: 16px;
+  }
+  .empty-pill {
+    min-height: 36px;
+    padding: 4px 12px;
+    font-size: 13px;
+    line-height: 1.25;
+    max-width: 100%;
+  }
+
+  /* Каркас: stretch исправляет узкую панель (в styles.css стоит start) */
+  main,
+  main.hide-palette {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1;
+    min-height: 0;
+    gap: 6px;
+    padding: 6px;
+  }
+  main > aside,
+  main > section,
+  main > .pin {
+    position: static;
+    width: 100%;
+    max-height: none;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: 6px 8px;
+  }
+
+  /* Панель «Поля» */
+  #fieldsPane > h2 {
+    display: none;
+  }
+  .legend {
+    margin: 0 0 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  summary {
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  #tables .col {
+    padding: 4px 0 4px 6px;
+  }
+  #tables .col .lbl {
+    font-size: 14px;
+  }
+  #tables .col .acts {
+    grid-template-columns: repeat(3, 36px);
+    gap: 4px;
+  }
+  #tables .col .acts button {
+    height: 36px;
+    min-height: 36px;
+    font-size: 14px;
+  }
+
+  /* Панель «Запрос»: убираем лишнюю матрёшку отступов вокруг .zone */
+  #queryPane .zone {
+    padding: 0;
+    margin-bottom: 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  #queryPane .zone + .zone {
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    margin-bottom: 0;
+  }
+  .qcol {
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .qrow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .qlabel {
+    padding-top: 0;
+    font-size: 12px;
+  }
+  .filter .row input:not([type="checkbox"]),
+  .filter .row select,
+  .measure-term-row input:not([type="checkbox"]),
+  .measure-term-row select {
+    max-width: none;
+  }
+  .expr-hint {
+    font-size: 12px;
+  }
+  .ac-box {
+    max-height: 140px;
+  }
+  .ac-item {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  /* Нижняя панель: показываем одну из двух */
+  #fieldsPane,
+  #queryPane {
+    flex: 1;
+    order: 2;
+  }
+  body[data-view="fields"] #queryPane,
+  body[data-view="query"] #fieldsPane,
+  body[data-view="result"] #fieldsPane,
+  body[data-view="result"] #queryPane {
+    display: none;
+  }
+  body[data-view="fields"] main > aside {
+    display: block; /* перебивает «скрытую палитру», запомненную на десктопе */
+  }
+
+  /* Выборка: гибкая высота до 46% — без пустого поля при 1–3 строках, 6 строк при длинных таблицах */
+  #resultPane {
+    order: 1;
+    flex: 0 1 auto;
+    max-height: 46%;
+    display: flex;
+    flex-direction: column;
+  }
+  body:not([data-view="result"]) #resultPane {
+    overflow: hidden;
+  }
+  body.kb-typing:not([data-view="result"]) #resultPane {
+    display: none; /* клавиатура не душит поиск, формулы и фильтры */
+  }
+  body[data-view="result"] #resultPane {
+    flex: 1;
+    max-height: none;
+  }
+  body:not([data-view="result"]) #map.is-open,
+  body:not([data-view="result"]) #resultHead {
+    display: none;
+  }
+  /* В предпросмотре над «Полями/Запросом» всегда показываем таблицу, не сбрасывая выбранную подвкладку */
+  body:not([data-view="result"]) .tab {
+    display: none;
+  }
+  body:not([data-view="result"]) #tab-result {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* В портрете естественный порядок: карта сверху -> вкладки посередине над таблицей -> таблица */
+  #map {
+    flex: 0 1 auto;
+    max-height: 45%;
+    min-height: 0;
+    margin: 0 0 6px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #map .map-legend,
+  #map .map-tip {
+    display: none;
+  }
+  #map .node text {
+    font-size: 11px;
+  }
+  #resultHead {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0 0 6px;
+    align-items: center;
+  }
+  #tabs {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  #tabs::-webkit-scrollbar {
+    display: none;
+  }
+  #tabs button,
+  #mapToggleBtn {
+    flex: none;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  #tabs button[data-tab] {
+    border-radius: 0;
+  }
+  #tabs button[data-tab] + button[data-tab] {
+    border-left: 0;
+  }
+  #tabs button[data-tab]:first-child {
+    border-radius: 6px 0 0 6px;
+  }
+  #tabs button[data-tab="notes"] {
+    border-radius: 0 6px 6px 0;
+  }
+  #mapToggleBtn {
+    margin-left: auto;
+    min-width: 56px;
+    justify-content: center;
+    font-weight: 500;
+  }
+
+  #error,
+  #waitBox {
+    flex: none;
+    max-height: 100%;
+    overflow: auto;
+    font-size: 13px;
+  }
+  .tab.on {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* Таблица: рамка .scroll обнимает последнюю строку без белой пустоты и двойного бордера */
+  #tab-result.on {
+    display: flex;
+    flex-direction: column;
+  }
+  .scroll,
+  pre {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  #tab-result .scroll {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+  #tab-result tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  th,
+  td {
+    padding: 4px 8px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  /* Длинные названия переносятся, чтобы числовые столбцы оставались на экране */
+  #tab-result td:not(.num) {
+    white-space: normal;
+    min-width: 72px;
+  }
+  .result-stats button {
+    white-space: nowrap;
+  }
+  .result-stats {
+    gap: 8px;
+    margin-top: 6px;
+    padding: 4px 2px 0;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-stats .stat-time::before {
+    content: "·";
+    margin-right: 8px;
+    color: var(--muted);
+  }
+  .empty-cta {
+    padding: 6px 4px;
+  }
+  .empty-cta p.title {
+    font-size: 14px;
+    margin: 0 0 4px;
+  }
+  .empty-cta p.hint {
+    font-size: 13px;
+    line-height: 1.35;
+    margin: 0;
+  }
+  .empty-cta .actions {
+    margin-top: 8px;
+    gap: 6px;
+  }
+
+  /* Вкладка SQL: редактор заполняет свободную высоту, а при выводе таблицы сжимается */
+  #tab-sql.on {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #tab-sql > p.hint {
+    flex: none;
+    margin: 0;
+    font-size: 12px;
+  }
+  textarea#sqlEdit {
+    flex: 1 1 140px;
+    min-height: 112px;
+    line-height: 1.35;
+    resize: none;
+  }
+  #tab-sql .row {
+    flex: none;
+  }
+  #tab-sql .row > .hint {
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  #rawResult {
+    flex: 1 1 auto;
+    min-height: 120px;
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #rawResult:empty {
+    display: none;
+  }
+  #tab-sql:has(#rawResult:not(:empty)) textarea#sqlEdit {
+    flex: 0 0 128px;
+  }
+  #rawResult .scroll {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  /* Группы и строки внутри «Примеров» */
+  #presetSheet h3 {
+    margin: 8px 0 4px;
+    padding: 4px 8px;
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    background: var(--code);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  #presetSheet .sheet-list {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  #presetSheet .sheet-list button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    text-align: left;
+    font-size: 14px;
+  }
+  #presetSheet .sheet-list button + button {
+    border-top: 1px solid var(--line);
+  }
+  #presetSheet .sheet-list button::after {
+    content: "›";
+    padding-left: 8px;
+    color: var(--accent);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  /* Нижняя навигация */
+  #mobileNav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--card);
+    border-top: 1px solid var(--line);
+  }
+  #mobileNav button {
+    min-height: 40px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  #mobileNav button.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+}
+
+/* Тёмная тема: читаемый контраст активной вкладки поверх светло-голубого --accent */
+@media (prefers-color-scheme: dark) and (max-width: 720px),
+  (prefers-color-scheme: dark) and (pointer: coarse) and (max-height: 560px) {
+  #mobileNav button.on,
+  #tabs button.on {
+    color: #0f172a;
+    font-weight: 600;
+  }
+}
+
+/* Телефон боком: единая ось --split, чистый CSS Grid в «Результате» без переноса DOM-узлов */
+@media (pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
+  body {
+    --split: clamp(344px, 48%, 388px);
+    --edge: 8px;
+    --gap: 8px;
+    display: grid;
+    grid-template-columns: var(--split) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  /* Шторки в альбоме не разъезжаются на всю ширину */
+  #presetSheet {
+    width: min(520px, 100%);
+    max-width: min(520px, 100%);
+    margin: auto auto 0;
+  }
+  #helpBox {
+    left: 50%;
+    right: auto;
+    width: min(520px, 100%);
+    transform: translateX(-50%);
+  }
+
+  /* Нижняя строка: все 3 текстовые кнопки делят зазор равномерно, #shareBtn квадратная */
+  header,
+  #mobileNav {
+    grid-row: 3;
+    align-items: center;
+    margin: 0;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+    background: var(--card);
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  #mobileNav {
+    grid-column: 1;
+    gap: 0;
+  }
+  header {
+    grid-column: 2;
+    gap: 4px;
+    border-left: 1px solid var(--line);
+  }
+  header button,
+  header #presetBtn,
+  #mobileNav button {
+    height: 32px;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  header button,
+  header #presetBtn {
+    flex: 1 1 auto;
+    max-width: none;
+    margin-right: 0;
+  }
+  header #shareBtn {
+    flex: 0 0 32px;
+    width: 32px;
+    padding: 0;
+  }
+  #mobileNav button {
+    padding: 0 4px;
+    border-radius: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #mobileNav button + button {
+    border-left: 0;
+  }
+  #mobileNav button:first-child {
+    border-radius: 6px 0 0 6px;
+  }
+  #mobileNav button:last-child {
+    border-radius: 0 6px 6px 0;
+  }
+  header button,
+  header #presetBtn {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text);
+  }
+  header button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Панели делятся строго по оси --split (центр зазора совпадает со швом нижнего бара) */
+  main,
+  main.hide-palette {
+    flex-direction: row;
+    gap: var(--gap);
+    padding: 4px var(--edge);
+  }
+  #fieldsPane,
+  #queryPane {
+    flex: 0 0 calc(var(--split) - var(--edge) - var(--gap) / 2);
+    max-width: none;
+    width: auto;
+    padding: 6px 8px;
+  }
+  #resultPane,
+  body.kb-typing:not([data-view="result"]) #resultPane {
+    order: 3;
+    flex: 1 1 0;
+    max-height: none;
+    width: auto;
+    display: flex;
+    padding: 6px 8px;
+  }
+  body:not([data-view="result"]) #resultPane {
+    overflow: auto;
+  }
+
+  /* Компактная карточка в альбоме и скрытая строка CSV в предпросмотре */
+  .sentence {
+    margin: 0 0 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .qcol {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+  body:not([data-view="result"]) .result-stats {
+    display: none;
+  }
+
+  /* Компактные 2 колонки в карточках и квадратные 32x32 кнопки таблицы полей */
+  .qrow {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 4px 8px;
+    align-items: start;
+    margin-top: 6px;
+  }
+  .qlabel {
+    padding-top: 8px;
+  }
+  #tables .col .acts {
+    grid-template-columns: repeat(3, 32px);
+    gap: 4px;
+  }
+  #tables .col .acts button {
+    height: 32px;
+    min-height: 32px;
+  }
+
+  textarea#sqlEdit {
+    min-height: 76px;
+  }
+  #tab-sql:has(#rawResult:not(:empty)) textarea#sqlEdit {
+    flex: 0 0 84px;
+  }
+
+  /* «Результат»: чистая 3-колоночная сетка с display: contents без переноса DOM */
+  body[data-view="result"] #resultPane {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    align-items: start;
+    padding: 6px 8px;
+  }
+  body[data-view="result"] #resultHead,
+  body[data-view="result"] #tab-result.on {
+    display: contents;
+  }
+  body[data-view="result"] #tabs {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    margin: 0 0 6px;
+  }
+  body[data-view="result"] #tab-result.on > .result-stats {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 0 8px 6px 12px;
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  body[data-view="result"] #tab-result .result-stats .spacer {
+    display: none;
+  }
+  body[data-view="result"] #tab-result .result-stats > span:not(.spacer) {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 32px;
+    background: var(--code);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  body[data-view="result"] #tab-result .result-stats > span:first-child {
+    padding: 0 10px;
+    border-radius: 6px;
+  }
+  body[data-view="result"] #tab-result .result-stats:has(.stat-time) > span:first-child {
+    padding-right: 0;
+    border-radius: 6px 0 0 6px;
+  }
+  body[data-view="result"] #tab-result .result-stats > .stat-time {
+    padding: 0 10px 0 8px;
+    border-radius: 0 6px 6px 0;
+  }
+  body[data-view="result"] #tab-result .result-stats .stat-time::before {
+    content: "·";
+    margin-right: 5px;
+    color: var(--muted);
+  }
+  body[data-view="result"] #tab-result .result-stats button {
+    height: 32px;
+    min-height: 32px;
+    margin-left: 8px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+  }
+  body[data-view="result"] #mapToggleBtn {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+    margin: 0 0 6px auto;
+  }
+
+  body[data-view="result"] #resultPane > #error,
+  body[data-view="result"] #resultPane > #waitBox,
+  body[data-view="result"] #resultPane > .tab.on,
+  body[data-view="result"] #tab-result.on > .scroll,
+  body[data-view="result"] #tab-result.on > .empty-cta,
+  body[data-view="result"] #tab-result.on > p.hint {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  body[data-view="result"] #resultPane:has(#map.is-open) > #error,
+  body[data-view="result"] #resultPane:has(#map.is-open) > #waitBox,
+  body[data-view="result"] #resultPane:has(#map.is-open) > .tab.on,
+  body[data-view="result"] #resultPane:has(#map.is-open) #tab-result.on > .scroll,
+  body[data-view="result"] #resultPane:has(#map.is-open) #tab-result.on > .empty-cta,
+  body[data-view="result"] #resultPane:has(#map.is-open) #tab-result.on > p.hint {
+    grid-column: 1 / 3;
+  }
+  body[data-view="result"] #resultPane > #error {
+    grid-row: 2;
+  }
+  body[data-view="result"] #resultPane > #waitBox {
+    grid-row: 3;
+  }
+  body[data-view="result"] #resultPane > .tab.on,
+  body[data-view="result"] #tab-result.on > .scroll,
+  body[data-view="result"] #tab-result.on > .empty-cta,
+  body[data-view="result"] #tab-result.on > p.hint {
+    grid-row: 4;
+  }
+  body[data-view="result"] #resultPane > .tab.on {
+    align-self: stretch;
+  }
+  body[data-view="result"] #tab-result.on > .scroll {
+    align-self: start;
+    max-height: 100%;
+  }
+  body[data-view="result"] #map.is-open {
+    grid-column: 3;
+    grid-row: 2 / -1;
+    align-self: stretch;
+    width: clamp(280px, 38vw, 328px);
+    min-height: 0;
+    max-height: none;
+    margin: 0 0 0 8px;
+    overflow: auto;
+  }
+}
+
+/* На совсем узком альбоме прячем «Время» и возвращаем круглое скругление единственной плашке «Строк» */
+@media (pointer: coarse) and (min-width: 520px) and (max-width: 700px) and (max-height: 560px) and (orientation: landscape) {
+  body[data-view="result"] #tab-result .result-stats > span.stat-time:not(.spacer) {
+    display: none;
+  }
+  body[data-view="result"] #tab-result .result-stats:has(.stat-time) > span:first-child {
+    padding: 0 10px;
+    border-radius: 6px;
+  }
+}
+
+/* Самые узкие телефоны (320-360px): подписи целиком и в одну строку */
+@media (max-width: 360px) {
+  header {
+    gap: 4px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  header button,
+  header #presetBtn {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  #mobileNav button {
+    padding: 0 2px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+/* Короткий телефон боком: сжимаем нижние кнопки и карту, чтобы ничего не наезжало */
+@media (pointer: coarse) and (min-width: 520px) and (max-width: 640px) and (max-height: 560px) and (orientation: landscape) {
+  header {
+    gap: 2px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  header button,
+  header #presetBtn {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  body[data-view="result"] #map.is-open {
+    width: 220px;
+  }
+  #tab-result th,
+  #tab-result td {
+    padding: 4px 4px;
+    font-size: 12px;
+  }
+  #tab-result td:not(.num) {
+    min-width: 0;
+  }
+  #resultPane {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}

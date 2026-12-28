@@ -82,9 +82,9 @@ details.appendix p{margin:0}
   <div class="head-inner">
     <div class="head-title">
       <h1>Визуальные сценарии проверки · Конструктор запросов</h1>
-      <p>Откройте рядом с конструктором (<code>http://127.0.0.1:8765</code>). Клик по формуле с пунктирной рамкой копирует её в буфер.</p>
+      <p>Откройте рядом с конструктором (<code>http://127.0.0.1:8765</code>). Сценарии 1–6 — для ПК, сценарий 7 — для телефона и переноса запросов. Клик по формуле с пунктирной рамкой копирует её в буфер.</p>
     </div>
-    <span id="totalProgress" class="progress-pill">Пройдено: 0 / 6</span>
+    <span id="totalProgress" class="progress-pill">Пройдено: 0 / 7</span>
     <button id="resetBtn" title="Сбросить все отметки прохождения">Сбросить отметки</button>
   </div>
 </header>
@@ -223,7 +223,7 @@ details.appendix p{margin:0}
           <li><b>Накладные · дата документа</b> <code>меньше</code> <code class="copyable" data-copy="2026-12-02">2026-12-02</code></li>
         </ul>
       </div></label>
-      <label class="step"><input type="checkbox"><div class="step-txt">Проверьте вкладку <b>SQL</b>: все 4 значения должны передаваться через <code>?</code> и массив <code>Параметры</code> (а <code>молоко</code> обернулось в <code>%молоко%</code>).</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Проверьте вкладку <b>SQL</b>: все 4 значения должны передаваться через <code>?</code> и строку <code>Параметры для «?»</code> (а <code>молоко</code> обернулось в <code>%молоко%</code>).</div></label>
       <label class="step"><input type="checkbox"><div class="step-txt">Откройте вкладку <b>Дерево</b> и сравните оба дерева сверху и снизу.</div></label>
     </div>
     <div class="expect">
@@ -271,6 +271,26 @@ details.appendix p{margin:0}
     <div class="expect">
       <b class="title">Ожидаемый результат</b>
       При скрытии палитры и открытой карте её схема остаётся компактной (<code>max-width: 540px</code>), а тумблеры <b>Памятка</b>, <b>Таблицы</b> и <b>Карта связей</b> ведут себя единообразно.
+    </div>
+  </article>
+
+  <!-- СЦЕНАРИЙ 7 -->
+  <article class="card" data-id="s7" data-title="7. Телефон и перенос">
+    <div class="card-top">
+      <h2>Сценарий 7. Перенос запроса ПК ↔ телефон по ссылке, автосохранение и мобильный вид</h2>
+      <span class="badge" data-prog>0 / 5</span>
+    </div>
+    <p class="goal"><b>Что проверяет:</b> ключевой кросс-девайсный сценарий без БД — перенос запроса по сжатой ссылке <code>↗ Ссылка</code> и автосохранение черновика (<code>15_draft_storage.js</code>), плюс портретный и альбомный режимы (<code>mobile.css</code>, <code>13_mobile_layout.js</code>, <code>14_preset_sheet.js</code>).</p>
+    <div class="steps">
+      <label class="step"><input type="checkbox"><div class="step-txt">На ПК выберите из <b>Примеры…</b> отчёт <b>Долг поставщикам (приход − оплаты)</b> и нажмите <span class="btn-chip">↗ Ссылка</span> рядом с <code>↓ CSV</code> — кнопка покажет <code>✓ Скопировано</code>, а адресная строка на ПК останется чистой.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Откройте скопированную ссылку на телефоне (в обычном браузере Chrome/Safari, не во встроенном окне мессенджера): запрос и 4 строки таблицы загрузятся автоматически, сохранятся в память телефона, а хвост <code>#q=...</code> тут же очистится до короткого URL.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Обновите страницу на телефоне — отчёт должен восстановиться из <code>localStorage</code>. Проверьте <span class="btn-chip">Примеры ▴</span> (плашки заголовков групп) и <span class="btn-chip">? Памятка</span> (текст про вкладки «Поля / Запрос», тап мимо закрывает панель).</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Во вкладке <b>Поля</b> тапните в поле поиска — экран не должен переключаться в альбомный режим, а верхняя таблица временно скроется, освобождая место под клавиатуру.</div></label>
+      <label class="step"><input type="checkbox"><div class="step-txt">Поверните телефон в альбомный режим и откройте <b>Результат</b>: вверху должна быть единая шеренга (<code>Результат | SQL | Дерево | Пояснения</code>, счётчик строк, <code>↗ Ссылка</code>, <code>↓ CSV</code>, <code>Карта</code>); при нажатии <b>Карта</b> таблица остаётся слева, а схема открывается справа строго под кнопкой.</div></label>
+    </div>
+    <div class="expect">
+      <b class="title">Ожидаемый результат</b>
+      Сложный запрос без записи в базу переносится с ПК на телефон в 1 клик, переживает перезагрузку страницы и свободно редактируется в обеих ориентациях экрана (после проверки нажмите <span class="btn-chip">Очистить</span>, чтобы сбросить черновик).
     </div>
   </article>
 

@@ -52,23 +52,29 @@ class ResultView {
     );
     const mapBtn = h("button", {
       id: "mapToggleBtn",
+      type: "button",
       class: "map-toggle",
       onclick: () => this.app.map.toggle(),
     });
-    $("#tabs").replaceChildren(...buttons, mapBtn);
+    $("#tabs").replaceChildren(...buttons);
+    const head = $("#resultHead");
+    if (head) {
+      $("#mapToggleBtn")?.remove();
+      head.append(mapBtn);
+    }
     this.app.map.updateToggleButton(null, null);
   }
 
   showError(text) {
     const el = $("#error");
     el.textContent = text;
-    el.style.display = text ? "block" : "none";
+    el.classList.toggle("is-open", Boolean(text));
   }
 
   showWait(text) {
     const el = $("#waitBox");
     el.textContent = text;
-    el.style.display = text ? "block" : "none";
+    el.classList.toggle("is-open", Boolean(text));
   }
 
   renderOutput(result) {
@@ -109,7 +115,9 @@ class ResultView {
       "div",
       { class: "result-stats" },
       h("span", {}, "Строк: ", h("b", {}, result.rows.length)),
-      result._elapsed !== undefined ? h("span", {}, "Время: ", h("b", {}, result._elapsed), " мс") : "",
+      result._elapsed !== undefined
+        ? h("span", { class: "stat-time" }, "Время: ", h("b", {}, result._elapsed), " мс")
+        : "",
       h("span", { class: "spacer" }),
       h("button", { title: "Скачать таблицу в CSV (Excel)", onclick: () => CsvExporter.download(result) }, "↓ CSV"),
     );
@@ -171,14 +179,16 @@ class ResultView {
             "Копировать с ?",
           )
         : "",
-      result ? h("span", { class: "hint", style: "margin:0" }, "Параметры: " + JSON.stringify(result.params)) : "",
+      result && result.params?.length
+        ? h("span", { class: "hint", style: "margin:0" }, "Параметры для «?»: " + JSON.stringify(result.params))
+        : "",
     );
 
     sqlTab.append(
       h("p", { class: "hint" }, "Введите или поправьте любой SELECT / WITH (запуск: Ctrl+Enter):"),
       sqlEditor,
       sqlButtons,
-      h("div", { id: "rawResult", style: "margin-top:8px" }),
+      h("div", { id: "rawResult" }),
     );
   }
 
@@ -201,7 +211,16 @@ class ResultView {
         h(
           "p",
           { class: "hint" },
-          "Отметьте колонки в таблице слева («✓» — в строки, «Σ / #» — в итоги), откройте вкладку «SQL» или начните с примера:",
+          h(
+            "span",
+            { class: "desk-only" },
+            "Отметьте колонки в таблице слева («✓» — в строки, «Σ / #» — в итоги), откройте вкладку «SQL» или начните с примера:",
+          ),
+          h(
+            "span",
+            { class: "mob-only" },
+            "Отметьте колонки во вкладке «Поля» («✓» в строки, «Σ / #» в итоги) или выберите пример:",
+          ),
         ),
         h(
           "div",

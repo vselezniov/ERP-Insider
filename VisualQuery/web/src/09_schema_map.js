@@ -16,6 +16,9 @@ class SchemaMap {
   constructor(app) {
     this.app = app;
     this.collapsed = this._loadCollapsed();
+    MOBILE_MEDIA.addEventListener("change", () => {
+      if (this.app.meta && !this.collapsed) this.render();
+    });
   }
 
   _loadCollapsed() {
@@ -43,8 +46,17 @@ class SchemaMap {
     btn.setAttribute("aria-expanded", String(!this.collapsed));
     btn.title = this.collapsed ? "Показать карту связей таблиц" : "Свернуть карту связей таблиц";
 
-    const parts = [`${this.collapsed ? "▸" : "▴"} Карта связей`];
-    if (totalCount != null) parts.push(h("span", { class: "map-count" }, `${usedCount}/${totalCount}`));
+    const label = h(
+      "span",
+      {},
+      h("span", { class: "desk-only" }, `${this.collapsed ? "▸" : "▴"} `),
+      "Карта",
+      h("span", { class: "desk-only" }, " связей"),
+    );
+    const parts = [label];
+    if (totalCount != null) {
+      parts.push(h("span", { class: "map-count desk-only" }, `${usedCount}/${totalCount}`));
+    }
     btn.replaceChildren(...parts);
   }
 
@@ -53,7 +65,7 @@ class SchemaMap {
     const meta = this.app.meta;
     if (!meta) {
       this.updateToggleButton(null, null);
-      box.style.display = "none";
+      box.classList.remove("is-open");
       box.replaceChildren();
       return;
     }
@@ -63,7 +75,7 @@ class SchemaMap {
     this.updateToggleButton(usedCount, meta.tables.length);
 
     if (this.collapsed) {
-      box.style.display = "none";
+      box.classList.remove("is-open");
       box.replaceChildren();
       return;
     }
@@ -76,7 +88,7 @@ class SchemaMap {
     const layout = this._computeLayout(meta);
     const svgRoot = this._buildSvg(meta, layout, usedTables, browsing);
 
-    box.style.display = "block";
+    box.classList.add("is-open");
     box.replaceChildren(
       h(
         "div",
@@ -125,7 +137,8 @@ class SchemaMap {
       columns.push(connected.filter((t) => maxDepth - depthMemo[t.name] === colIdx));
     }
 
-    const NODE_W = 132, NODE_H = 30, GAP_X = 24, GAP_Y = 10, PAD = 4;
+    const narrow = isMobileView();
+    const NODE_W = narrow ? 114 : 132, GAP_X = narrow ? 12 : 24, NODE_H = 30, GAP_Y = 10, PAD = 4;
     const pos = {};
     columns.forEach((col, x) =>
       col.forEach((t, y) => {
@@ -184,7 +197,7 @@ class SchemaMap {
       group.append(
         svgEl("title", {}, table.name),
         svgEl("rect", { x: nodePos.x, y: nodePos.y, width: NODE_W, height: NODE_H, rx: 6 }),
-        svgEl("text", { x: nodePos.x + 8, y: nodePos.y + NODE_H / 2 + 4 }, table.label),
+        svgEl("text", { x: nodePos.x + 6, y: nodePos.y + NODE_H / 2 + 4 }, table.label),
       );
       group.addEventListener("click", () => {
         this.app.state.openTables.add(table.name);
