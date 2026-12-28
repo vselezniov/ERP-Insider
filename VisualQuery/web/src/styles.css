@@ -1031,14 +1031,10 @@ header button.active {
   font-weight: 700;
 }
 
-/* Пояснение под SQL: выглядит как комментарий в коде, а не как часть управления */
+/* Комментарий рядом с кнопками SQL; если не помещается, сам переходит на новую строку */
 .sql-note {
-  flex-basis: 100%;
+  min-width: 0;
   font: italic 12px/1.4 ui-monospace, Consolas, monospace;
   color: var(--muted);
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.note-short {
-  display: none;
 }

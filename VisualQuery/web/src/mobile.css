@@ -729,17 +729,6 @@
     min-height: 32px;
   }
 
-  /* Боком краткий комментарий помещается справа от кнопок и не занимает отдельную строку */
-  .sql-note {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .note-full {
-    display: none;
-  }
-  .note-short {
-    display: inline;
-  }
   textarea#sqlEdit {
     min-height: 76px;
   }

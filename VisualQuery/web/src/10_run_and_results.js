@@ -145,16 +145,11 @@ class ResultView {
     return h("td", {}, val);
   }
 
-  // Пояснение к кнопке «Копировать с ?», оформленное как комментарий SQL.
-  // Обе записи лежат в разметке, нужную выбирает CSS: боком на телефоне краткую.
+  // Значения для знаков «?», оформленные как комментарий SQL.
+  // Подробное объяснение живёт в подсказке кнопки «Копировать с ?».
   _paramsNote(params) {
-    const values = JSON.stringify(params);
-    return h(
-      "div",
-      { class: "sql-note" },
-      h("span", { class: "note-full" }, `-- «Копировать с ?»: вместо значений ?\n-- значения по порядку: ${values}`),
-      h("span", { class: "note-short" }, `-- ? = ${values}`),
-    );
+    const values = params.map((value) => JSON.stringify(value)).join(", ");
+    return h("span", { class: "sql-note" }, `-- ?: ${values}`);
   }
 
   _renderSqlTab(sqlTab, result, prevSql) {
@@ -176,6 +171,7 @@ class ResultView {
         ? h(
             "button",
             {
+              title: "Скопировать запрос со знаками ? вместо значений.\nЗначения передаются в программе отдельно, по порядку (защита от SQL-инъекций).",
               onclick: (ev) => {
                 navigator.clipboard?.writeText(result.sql);
                 const btn = ev.target;
