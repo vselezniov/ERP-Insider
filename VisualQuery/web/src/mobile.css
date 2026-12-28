@@ -556,7 +556,7 @@
   }
 }
 
-/* Телефон боком: единая ось --split, жёсткая фиксация #tabs без люфта при открытии/закрытии Карты */
+/* Телефон боком: единая ось --split, плашка статистики 32px в стиле кнопок и 0px люфта */
 @media (pointer: coarse) and (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
   body {
     --split: clamp(344px, 48%, 388px);
@@ -720,7 +720,7 @@
     flex: 0 0 84px;
   }
 
-  /* «Результат»: единое фиксированное положение .result-stats (0px люфта) и жёсткая ширина кнопки Карта */
+  /* «Результат»: вкладки | плашка статистики 32px | ↓ CSV | ... | Карта */
   body[data-view="result"] #resultPane {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -745,17 +745,41 @@
     flex: 0 1 auto;
     min-width: 0;
     flex-wrap: nowrap;
-    gap: 8px;
-    margin: 0 8px 0 16px;
+    gap: 0;
+    margin: 0 8px 0 12px;
     padding: 0;
     border: 0;
     font-size: 12px;
+    font-variant-numeric: tabular-nums;
   }
   #tabs .result-stats .spacer {
     display: none;
   }
-  #tabs .result-stats > span {
+  #tabs .result-stats > span:not(.spacer) {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 32px;
+    background: var(--code);
+    color: var(--muted);
     white-space: nowrap;
+  }
+  #tabs .result-stats > span:first-child {
+    padding: 0 10px;
+    border-radius: 6px;
+  }
+  #tabs .result-stats:has(.stat-time) > span:first-child {
+    padding-right: 0;
+    border-radius: 6px 0 0 6px;
+  }
+  #tabs .result-stats > .stat-time {
+    padding: 0 10px 0 8px;
+    border-radius: 0 6px 6px 0;
+  }
+  #tabs .result-stats .stat-time::before {
+    content: "·";
+    margin-right: 5px;
+    color: var(--muted);
   }
   #tabs .result-stats button,
   #tabs .map-toggle {
@@ -765,6 +789,7 @@
     border-radius: 6px;
   }
   #tabs .result-stats button {
+    margin-left: 8px;
     border: 1px solid var(--line);
     background: var(--card);
     color: var(--text);
@@ -808,9 +833,13 @@
   }
 }
 
-/* На совсем узком альбоме прячем «Время» всегда (не только при открытой карте), чтобы ничего не прыгало */
+/* На совсем узком альбоме прячем «Время» и возвращаем круглое скругление единственной плашке «Строк» */
 @media (pointer: coarse) and (min-width: 520px) and (max-width: 700px) and (max-height: 560px) and (orientation: landscape) {
   #tabs .result-stats > .stat-time {
     display: none;
+  }
+  #tabs .result-stats:has(.stat-time) > span:first-child {
+    padding: 0 10px;
+    border-radius: 6px;
   }
 }
