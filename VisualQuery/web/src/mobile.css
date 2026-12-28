@@ -729,6 +729,10 @@
     min-height: 32px;
   }
 
+  /* Боком «Параметры для ?» помещаются справа от кнопок и не занимают отдельную строку */
+  #tab-sql .row > .hint {
+    flex-basis: auto;
+  }
   textarea#sqlEdit {
     min-height: 76px;
   }

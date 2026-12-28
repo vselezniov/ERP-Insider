@@ -180,12 +180,18 @@ class ResultView {
           )
         : "",
       result && result.params?.length
-        ? h("span", { class: "hint", style: "margin:0" }, "Параметры для «?»: " + JSON.stringify(result.params))
+        ? h(
+            "span",
+            { class: "hint", style: "margin:0" },
+            h("span", { class: "desk-only" }, "Параметры для «?»: "),
+            h("span", { class: "mob-only" }, "? = "),
+            JSON.stringify(result.params),
+          )
         : "",
     );
 
     sqlTab.append(
-      h("p", { class: "hint" }, "Введите или поправьте любой SELECT / WITH (запуск: Ctrl+Enter):"),
+      h("p", { class: "hint desk-only" }, "Введите или поправьте любой SELECT / WITH (запуск: Ctrl+Enter):"),
       sqlEditor,
       sqlButtons,
       h("div", { id: "rawResult" }),
